@@ -1,9 +1,10 @@
 name: meayar_flutter
-description: "Official Flutter implementation of MEAYAR, Syria's national design system — accessible, RTL-first widgets with Arabic and Hijri calendar support."
+description: "Flutter implementation of MEAYAR, a design system inspired by the Syrian visual identity — accessible, RTL-first widgets with Arabic and Hijri calendar support."
 version: 1.0.0
 homepage: https://github.com/3llomi/MeayarFlutter
 repository: https://github.com/3llomi/MeayarFlutter
 issue_tracker: https://github.com/3llomi/MeayarFlutter/issues
+documentation: https://meayar.sy
 
 topics:
   - design-system

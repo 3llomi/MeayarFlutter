@@ -1,1 +1,0 @@
-Official Flutter implementation of MEAYAR, Syria's national design system — accessible, RTL-first widgets with Arabic and Hijri calendar support.
