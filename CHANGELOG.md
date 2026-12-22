@@ -22,6 +22,9 @@
 * `hijriConverter`, `numberingSystem` (Latin default, Arabic-Indic opt-in) and `dateFormatter` options.
 * `copyWith` on `MeayarLocalizations`, `MeayarColors`, `MeayarTypography` and `MeayarShapes`.
 * Optional text and screen reader label parameters on several components.
+* `MeayarCheckboxGroup` and `MeayarRadioGroup` over a list of `MeayarChoice`s, with helper and error text, `validator` and `onSaved`.
+* `MeayarLink` and `MeayarLanguageSwitcher`.
+* `isError` on `MeayarCheckbox` and `MeayarRadio`; `MeayarLocalizations.languageLabel`; `MeayarIcons.externalLink` and `MeayarIcons.language`.
 
 ### Deprecated (old names still work)
 
