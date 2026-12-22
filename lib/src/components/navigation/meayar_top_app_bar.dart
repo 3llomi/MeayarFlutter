@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
+import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
 import '../buttons/meayar_button.dart';
 
@@ -20,6 +21,7 @@ class MeayarTopAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.backgroundColor,
     this.useSafeArea = true,
     this.showBottomBorder = true,
+    this.backTooltip,
   });
 
   final String title;
@@ -33,6 +35,9 @@ class MeayarTopAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Color? backgroundColor;
   final bool useSafeArea;
   final bool showBottomBorder;
+
+  /// Defaults to [MeayarLocalizations.backTooltip].
+  final String? backTooltip;
 
   @override
   Size get preferredSize => Size.fromHeight(
@@ -54,7 +59,7 @@ class MeayarTopAppBar extends StatelessWidget implements PreferredSizeWidget {
           isRtl ? MeayarIcons.arrowForward : MeayarIcons.arrowBack,
           color: colors.iconPrimary,
         ),
-        tooltip: 'رجوع',
+        tooltip: backTooltip ?? MeayarLocalizations.of(context).backTooltip,
         onPressed: onNavigationClick ?? () => Navigator.maybePop(context),
       );
     }

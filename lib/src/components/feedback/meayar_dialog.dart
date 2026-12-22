@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
 import '../buttons/meayar_button.dart';
 
@@ -9,7 +10,7 @@ class MeayarDialog extends StatelessWidget {
     required this.title,
     this.description,
     this.content,
-    this.confirmText = 'تأكيد',
+    this.confirmText,
     this.cancelText,
     this.showCancel = true,
     this.onConfirm,
@@ -21,7 +22,11 @@ class MeayarDialog extends StatelessWidget {
   final String title;
   final String? description;
   final Widget? content;
-  final String confirmText;
+
+  /// Defaults to [MeayarLocalizations.dialogConfirm].
+  final String? confirmText;
+
+  /// Defaults to [MeayarLocalizations.dialogCancel].
   final String? cancelText;
   final bool showCancel;
   final VoidCallback? onConfirm;
@@ -35,7 +40,7 @@ class MeayarDialog extends StatelessWidget {
     required String title,
     String? description,
     Widget? content,
-    String confirmText = 'تأكيد',
+    String? confirmText,
     String? cancelText,
     bool showCancel = true,
     VoidCallback? onConfirm,
@@ -73,8 +78,9 @@ class MeayarDialog extends StatelessWidget {
     final meayar = context.meayar;
     final colors = meayar.colors;
     final typography = meayar.typography;
-    final effectiveConfirmText = confirmText;
-    final effectiveCancelText = showCancel ? (cancelText ?? 'إلغاء') : null;
+    final loc = MeayarLocalizations.of(context);
+    final effectiveConfirmText = confirmText ?? loc.dialogConfirm;
+    final effectiveCancelText = showCancel ? (cancelText ?? loc.dialogCancel) : null;
 
     return Dialog(
       backgroundColor: colors.backgroundSurface,

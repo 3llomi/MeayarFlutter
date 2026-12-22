@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
+import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
 import '../../core/utils/hijri_date.dart';
 import '../feedback/meayar_dialog.dart';
@@ -10,7 +11,7 @@ import 'meayar_calendar.dart';
 /// Displays an interactive input box that opens a modal calendar on tap.
 /// Full support for Gregorian & Islamic Hijri calendars.
 /// Follows system/app ambient locale for calendar formatting with support for explicit custom [Locale].
-/// UI labels and action buttons default to authentic Arabic.
+/// UI labels and action buttons left null come from [MeayarLocalizations].
 class MeayarDatePicker extends StatelessWidget {
   const MeayarDatePicker({
     super.key,
@@ -18,10 +19,10 @@ class MeayarDatePicker extends StatelessWidget {
     required this.onDateSelected,
     this.label,
     this.isMandatory = false,
-    this.placeholder = 'اختر التاريخ...',
+    this.placeholder,
     this.dialogTitle,
-    this.confirmButtonText = 'تأكيد',
-    this.cancelButtonText = 'إلغاء',
+    this.confirmButtonText,
+    this.cancelButtonText,
     this.confirmText,
     this.cancelText,
     this.helperText,
@@ -39,10 +40,12 @@ class MeayarDatePicker extends StatelessWidget {
   final ValueChanged<DateTime> onDateSelected;
   final String? label;
   final bool isMandatory;
-  final String placeholder;
+
+  /// Defaults to [MeayarLocalizations.datePickerPlaceholder].
+  final String? placeholder;
   final String? dialogTitle;
-  final String confirmButtonText;
-  final String cancelButtonText;
+  final String? confirmButtonText;
+  final String? cancelButtonText;
   final String? confirmText;
   final String? cancelText;
   final String? helperText;
@@ -76,8 +79,9 @@ class MeayarDatePicker extends StatelessWidget {
     DateTime tempDate = selectedDate ?? DateTime.now();
     final isHijri = calendarType == MeayarCalendarType.hijri;
 
+    final loc = MeayarLocalizations.of(context);
     final effectiveDialogTitle = dialogTitle ??
-        (isHijri ? 'اختيار التاريخ الهجري' : 'اختيار التاريخ');
+        (isHijri ? loc.datePickerSelectDateHijri : loc.datePickerSelectDateGregorian);
     final effectiveConfirm = confirmText ?? confirmButtonText;
     final effectiveCancel = cancelText ?? cancelButtonText;
 
@@ -127,7 +131,7 @@ class MeayarDatePicker extends StatelessWidget {
     final typography = meayar.typography;
 
     final effectiveLocale = _getEffectiveLocale(context);
-    final effectivePlaceholder = placeholder;
+    final effectivePlaceholder = placeholder ?? MeayarLocalizations.of(context).datePickerPlaceholder;
 
     final hasError = isError || (errorMessage != null && errorMessage!.isNotEmpty);
     final borderColor = !enabled
