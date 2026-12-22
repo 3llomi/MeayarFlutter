@@ -1,46 +1,14 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meayar_flutter/meayar.dart';
-
-class _AnyMaterial extends LocalizationsDelegate<MaterialLocalizations> {
-  const _AnyMaterial();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<MaterialLocalizations> load(Locale locale) =>
-      DefaultMaterialLocalizations.load(locale);
-
-  @override
-  bool shouldReload(_AnyMaterial old) => false;
-}
-
-class _AnyCupertino extends LocalizationsDelegate<CupertinoLocalizations> {
-  const _AnyCupertino();
-
-  @override
-  bool isSupported(Locale locale) => true;
-
-  @override
-  Future<CupertinoLocalizations> load(Locale locale) =>
-      DefaultCupertinoLocalizations.load(locale);
-
-  @override
-  bool shouldReload(_AnyCupertino old) => false;
-}
 
 Widget _app(Widget child, [Locale? locale]) => MeayarTheme(
       data: MeayarThemeData.light,
       child: MaterialApp(
         locale: locale,
         supportedLocales: [locale ?? const Locale('en')],
-        localizationsDelegates: const [
-          _AnyMaterial(),
-          _AnyCupertino(),
-          DefaultWidgetsLocalizations.delegate,
-        ],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: Scaffold(body: SingleChildScrollView(child: child)),
       ),
     );
