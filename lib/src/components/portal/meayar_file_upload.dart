@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/utils/content_direction.dart';
 import '../indicators/meayar_indicators.dart';
 import '../inputs/meayar_form_field_wrapper.dart';
 
@@ -87,6 +88,7 @@ class MeayarAttachedFileRow extends StatelessWidget {
                     ),
                     Text(
                       file.isError ? (file.errorMessage ?? effectiveFailedText) : file.sizeString,
+                      textDirection: file.isError ? null : contentDirection(file.sizeString),
                       style: typography.textXs.copyWith(
                         color: file.isError ? colors.textError : colors.textTertiary,
                       ),

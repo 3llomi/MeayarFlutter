@@ -50,13 +50,12 @@ class MeayarTopAppBar extends StatelessWidget implements PreferredSizeWidget {
     final colors = meayar.colors;
     final typography = meayar.typography;
     final canPop = Navigator.canPop(context);
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     Widget? effectiveLeading = leading;
     if (effectiveLeading == null && (canPop || onNavigationClick != null)) {
       effectiveLeading = IconButton(
         icon: Icon(
-          isRtl ? MeayarIcons.arrowForward : MeayarIcons.arrowBack,
+          MeayarIcons.arrowBack, // mirrors itself in RTL
           color: colors.iconPrimary,
         ),
         tooltip: backTooltip ?? MeayarLocalizations.of(context).backTooltip,

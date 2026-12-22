@@ -566,6 +566,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 const SizedBox(height: 16.0),
                 MeayarTextField(
                   label: 'البريد الإلكتروني',
+                  keyboardType: TextInputType.emailAddress,
                   isError: true,
                   errorMessage: 'صيغة البريد الإلكتروني غير صالحة',
                   leading: const Icon(MeayarIcons.warning),

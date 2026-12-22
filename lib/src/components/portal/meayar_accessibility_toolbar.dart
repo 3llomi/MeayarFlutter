@@ -175,6 +175,7 @@ class _ToolbarButton extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               label,
+              textDirection: TextDirection.ltr,
               style: textStyle ?? typography.textSmMedium.copyWith(color: colors.textPrimary),
             ),
           ),

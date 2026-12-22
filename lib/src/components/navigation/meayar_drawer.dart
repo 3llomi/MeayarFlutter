@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/utils/content_direction.dart';
 import '../display/meayar_avatar.dart';
 import '../display/meayar_divider.dart';
 
@@ -189,6 +190,7 @@ class MeayarDrawerContent extends StatelessWidget {
                                   ),
                                   child: Text(
                                     item.badge!,
+                                    textDirection: contentDirection(item.badge!),
                                     style: typography.text2xsMedium.copyWith(
                                       color: isSelected ? colors.textInverse : colors.textSecondary,
                                     ),
@@ -211,7 +213,10 @@ class MeayarDrawerContent extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 4.0),
                     child: Row(
                       children: [
-                        Icon(MeayarIcons.logOut, size: 18.0, color: colors.textError),
+                        Transform.flip(
+                          flipX: Directionality.of(context) == TextDirection.rtl,
+                          child: Icon(MeayarIcons.logOut, size: 18.0, color: colors.textError),
+                        ),
                         const SizedBox(width: 8.0),
                         Text(
                           effectiveLogout,

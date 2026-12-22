@@ -84,16 +84,21 @@ class MeayarNavigationBar extends StatelessWidget {
                                   top: -2.0,
                                   end: -2.0,
                                   child: Container(
-                                    width: 16.0,
+                                    constraints: const BoxConstraints(minWidth: 16.0),
                                     height: 16.0,
+                                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                     decoration: BoxDecoration(
                                       color: colors.backgroundError,
                                       borderRadius: const BorderRadius.all(Radius.circular(8.0)),
                                     ),
-                                    alignment: Alignment.center,
-                                    child: Text(
+                                    // Not `alignment:`, which would stretch to the slot width.
+                                    child: Center(
+                                      widthFactor: 1.0,
+                                      child: Text(
                                       item.badgeCount! > 99 ? '99+' : '${item.badgeCount}',
+                                      textDirection: TextDirection.ltr,
                                       style: typography.text2xs.copyWith(color: colors.textInverse),
+                                      ),
                                     ),
                                   ),
                                 ),
