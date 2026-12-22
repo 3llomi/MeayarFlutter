@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import '../../core/icons/meayar_icons.dart';
+import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
 import '../../core/utils/hijri_date.dart';
+import '../../core/utils/meayar_numbering.dart';
 
 enum MeayarCalendarType {
   gregorian,
@@ -18,7 +20,7 @@ enum _CalendarViewMode {
 
 /// Official MEAYAR Inline Calendar component.
 /// Fully supports both Gregorian and Islamic Hijri calendars.
-/// Follows system/app ambient locale with support for explicit custom [Locale].
+/// Follows the app's ambient locale with support for explicit custom [Locale].
 /// Uses native Row/Column layout without internal Scrollables to prevent gesture arena conflicts.
 class MeayarCalendar extends StatefulWidget {
   const MeayarCalendar({
@@ -31,6 +33,8 @@ class MeayarCalendar extends StatefulWidget {
     this.showBorder = true,
     this.customMonthNames,
     this.customWeekdayLabels,
+    this.numberingSystem = MeayarNumberingSystem.latin,
+    this.hijriConverter,
   });
 
   final DateTime selectedDate;
@@ -40,7 +44,15 @@ class MeayarCalendar extends StatefulWidget {
   final int? firstDayOfWeek;
   final bool showBorder;
   final List<String>? customMonthNames;
+
+  /// Seven labels ordered Sunday to Saturday; [firstDayOfWeek] rotates them.
   final List<String>? customWeekdayLabels;
+
+  /// Digits of the day and year numbers.
+  final MeayarNumberingSystem numberingSystem;
+
+  /// Hijri conversion; defaults to [UmmAlQuraHijriConverter].
+  final HijriConverter? hijriConverter;
 
   /// Official Syrian / Levantine Gregorian month names (الشهور المشرقية السورية).
   ///
@@ -74,6 +86,9 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
   _CalendarViewMode _viewMode = _CalendarViewMode.days;
   ScrollController? _yearScrollController;
 
+  HijriConverter get _hijri =>
+      widget.hijriConverter ?? const UmmAlQuraHijriConverter();
+
   void _ensureLocaleInitialized(String localeName) {
     try {
       initializeDateFormatting(localeName, null);
@@ -90,7 +105,8 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
   void didUpdateWidget(covariant MeayarCalendar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.selectedDate != oldWidget.selectedDate ||
-        widget.calendarType != oldWidget.calendarType) {
+        widget.calendarType != oldWidget.calendarType ||
+        widget.hijriConverter != oldWidget.hijriConverter) {
       _initDisplayDates();
     }
   }
@@ -118,7 +134,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
 
   void _initDisplayDates() {
     if (widget.calendarType == MeayarCalendarType.hijri) {
-      final h = HijriDate.fromGregorian(widget.selectedDate);
+      final h = _hijri.fromGregorian(widget.selectedDate);
       _displayYear = h.hYear;
       _displayMonth = h.hMonth;
     } else {
@@ -131,7 +147,8 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
     if (widget.locale != null) {
       return widget.locale!;
     }
-    return View.maybeOf(context)?.platformDispatcher.locale ??
+    return Localizations.maybeLocaleOf(context) ??
+        View.maybeOf(context)?.platformDispatcher.locale ??
         WidgetsBinding.instance.platformDispatcher.locale;
   }
 
@@ -153,7 +170,9 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
 
   List<String> _getWeekdayLabels(BuildContext context, Locale locale, int firstDay) {
     if (widget.customWeekdayLabels != null && widget.customWeekdayLabels!.length >= 7) {
-      return widget.customWeekdayLabels!;
+      // Index 0 is Sunday; DateTime.sunday is 7.
+      return List.generate(
+          7, (i) => widget.customWeekdayLabels![(firstDay + i) % 7]);
     }
     final localeName = locale.toString();
     _ensureLocaleInitialized(localeName);
@@ -204,9 +223,10 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
     }
 
     // Gregorian calendar
-    // 1. Syrian / Levantine Arabic month names for Syrian national identity (countryCode SY).
+    // 1. Levantine Arabic month names for `ar_SY` and `ar` without a country.
     // Used explicitly because Dart intl CLDR dataset does not support ar_SY and aliases it to ar (يناير / فبراير).
-    if (locale.languageCode == 'ar' && locale.countryCode?.toUpperCase() == 'SY') {
+    if (locale.languageCode == 'ar' &&
+        const [null, '', 'SY'].contains(locale.countryCode?.toUpperCase())) {
       return MeayarCalendar.syrianGregorianMonths[idx];
     }
 
@@ -233,7 +253,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
 
   int _getDaysInMonth(int year, int month) {
     if (widget.calendarType == MeayarCalendarType.hijri) {
-      return HijriDate.getDaysInMonth(year, month);
+      return _hijri.daysInMonth(year, month);
     }
     return DateUtils.getDaysInMonth(year, month);
   }
@@ -267,6 +287,12 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
     final typography = meayar.typography;
 
     final effectiveLocale = _getEffectiveLocale(context);
+    // An explicit calendar locale wins over the app's translation.
+    final loc = widget.locale == null
+        ? MeayarLocalizations.of(context)
+        : effectiveLocale.languageCode == 'en'
+            ? MeayarLocalizations.english
+            : MeayarLocalizations.arabic;
     final firstDayOfWeek = _getEffectiveFirstDayOfWeek(context, effectiveLocale);
     final prevIcon = MeayarIcons.chevronLeft;
     final nextIcon = MeayarIcons.chevronRight;
@@ -294,7 +320,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
                 iconSize: 20.0,
                 icon: Icon(prevIcon),
                 onPressed: _viewMode == _CalendarViewMode.days ? _prevMonth : null,
-                tooltip: effectiveLocale.languageCode == 'ar' ? 'الشهر السابق' : 'Previous Month',
+                tooltip: loc.previousMonthTooltip,
                 color: _viewMode == _CalendarViewMode.days ? colors.iconPrimary : Colors.transparent,
               ),
 
@@ -382,7 +408,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                '$_displayYear',
+                                widget.numberingSystem.format('$_displayYear'),
                                 style: typography.textSmBold.copyWith(
                                   color: _viewMode == _CalendarViewMode.years
                                       ? colors.textBrand
@@ -417,7 +443,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
                 iconSize: 20.0,
                 icon: Icon(nextIcon),
                 onPressed: _viewMode == _CalendarViewMode.days ? _nextMonth : null,
-                tooltip: effectiveLocale.languageCode == 'ar' ? 'الشهر التالي' : 'Next Month',
+                tooltip: loc.nextMonthTooltip,
                 color: _viewMode == _CalendarViewMode.days ? colors.iconPrimary : Colors.transparent,
               ),
             ],
@@ -446,7 +472,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
     // Compute start day offset
     int firstWeekday;
     if (widget.calendarType == MeayarCalendarType.hijri) {
-      final gDate = HijriDate(hYear: _displayYear, hMonth: _displayMonth, hDay: 1).toGregorian();
+      final gDate = _hijri.toGregorian(HijriDate(hYear: _displayYear, hMonth: _displayMonth, hDay: 1));
       firstWeekday = gDate.weekday; // 1 = Monday ... 7 = Sunday
     } else {
       firstWeekday = DateTime(_displayYear, _displayMonth, 1).weekday;
@@ -489,7 +515,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
                 bool isSelected;
 
                 if (widget.calendarType == MeayarCalendarType.hijri) {
-                  final hSelected = HijriDate.fromGregorian(widget.selectedDate);
+                  final hSelected = _hijri.fromGregorian(widget.selectedDate);
                   isSelected = hSelected.hYear == _displayYear &&
                       hSelected.hMonth == _displayMonth &&
                       hSelected.hDay == day;
@@ -506,8 +532,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
                       onTap: () {
                         DateTime selected;
                         if (widget.calendarType == MeayarCalendarType.hijri) {
-                          selected = HijriDate(hYear: _displayYear, hMonth: _displayMonth, hDay: day)
-                              .toGregorian();
+                          selected = _hijri.toGregorian(HijriDate(hYear: _displayYear, hMonth: _displayMonth, hDay: day));
                         } else {
                           selected = DateTime(_displayYear, _displayMonth, day);
                         }
@@ -521,7 +546,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
                         ),
                         alignment: Alignment.center,
                         child: Text(
-                          '$day',
+                          widget.numberingSystem.format('$day'),
                           style: typography.textSmMedium.copyWith(
                             color: isSelected ? colors.textInverse : colors.textPrimary,
                             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
@@ -542,10 +567,10 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
   void _selectMonth(int month) {
     DateTime newSelectedDate;
     if (widget.calendarType == MeayarCalendarType.hijri) {
-      final h = HijriDate.fromGregorian(widget.selectedDate);
-      final maxDays = HijriDate.getDaysInMonth(_displayYear, month);
+      final h = _hijri.fromGregorian(widget.selectedDate);
+      final maxDays = _hijri.daysInMonth(_displayYear, month);
       final day = h.hDay.clamp(1, maxDays);
-      newSelectedDate = HijriDate(hYear: _displayYear, hMonth: month, hDay: day).toGregorian();
+      newSelectedDate = _hijri.toGregorian(HijriDate(hYear: _displayYear, hMonth: month, hDay: day));
     } else {
       final maxDays = DateUtils.getDaysInMonth(_displayYear, month);
       final day = widget.selectedDate.day.clamp(1, maxDays);
@@ -563,10 +588,10 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
   void _selectYear(int year) {
     DateTime newSelectedDate;
     if (widget.calendarType == MeayarCalendarType.hijri) {
-      final h = HijriDate.fromGregorian(widget.selectedDate);
-      final maxDays = HijriDate.getDaysInMonth(year, h.hMonth);
+      final h = _hijri.fromGregorian(widget.selectedDate);
+      final maxDays = _hijri.daysInMonth(year, h.hMonth);
       final day = h.hDay.clamp(1, maxDays);
-      newSelectedDate = HijriDate(hYear: year, hMonth: h.hMonth, hDay: day).toGregorian();
+      newSelectedDate = _hijri.toGregorian(HijriDate(hYear: year, hMonth: h.hMonth, hDay: day));
     } else {
       final maxDays = DateUtils.getDaysInMonth(year, _displayMonth);
       final day = widget.selectedDate.day.clamp(1, maxDays);
@@ -669,7 +694,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
               ),
               alignment: Alignment.center,
               child: Text(
-                '$year',
+                widget.numberingSystem.format('$year'),
                 style: (isSelected ? typography.textSmBold : typography.textSm).copyWith(
                   color: isSelected ? colors.textInverse : colors.textPrimary,
                 ),

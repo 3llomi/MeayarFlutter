@@ -15,6 +15,8 @@ class MeayarLocalizations {
     required this.datePickerSelectDateGregorian,
     required this.datePickerSelectDateHijri,
     required this.datePickerPlaceholder,
+    this.previousMonthTooltip = 'الشهر السابق',
+    this.nextMonthTooltip = 'الشهر التالي',
     required this.fileUploadDropzoneTitle,
     required this.fileUploadDefaultHint,
     required this.fileUploadFailed,
@@ -69,6 +71,10 @@ class MeayarLocalizations {
   final String datePickerSelectDateGregorian;
   final String datePickerSelectDateHijri;
   final String datePickerPlaceholder;
+
+  /// Tooltips of the calendar month arrows.
+  final String previousMonthTooltip;
+  final String nextMonthTooltip;
 
   // File Upload
   final String fileUploadDropzoneTitle;
@@ -164,6 +170,8 @@ class MeayarLocalizations {
     datePickerSelectDateGregorian: 'Select Date (Gregorian)',
     datePickerSelectDateHijri: 'Select Date (Hijri)',
     datePickerPlaceholder: 'Select date...',
+    previousMonthTooltip: 'Previous Month',
+    nextMonthTooltip: 'Next Month',
     fileUploadDropzoneTitle: 'Click to select a file from your device',
     fileUploadDefaultHint: 'PDF or JPG/PNG files up to 10 MB',
     fileUploadFailed: 'Upload failed',
@@ -210,6 +218,8 @@ class MeayarLocalizations {
     String? datePickerSelectDateGregorian,
     String? datePickerSelectDateHijri,
     String? datePickerPlaceholder,
+    String? previousMonthTooltip,
+    String? nextMonthTooltip,
     String? fileUploadDropzoneTitle,
     String? fileUploadDefaultHint,
     String? fileUploadFailed,
@@ -254,6 +264,8 @@ class MeayarLocalizations {
       datePickerSelectDateGregorian: datePickerSelectDateGregorian ?? this.datePickerSelectDateGregorian,
       datePickerSelectDateHijri: datePickerSelectDateHijri ?? this.datePickerSelectDateHijri,
       datePickerPlaceholder: datePickerPlaceholder ?? this.datePickerPlaceholder,
+      previousMonthTooltip: previousMonthTooltip ?? this.previousMonthTooltip,
+      nextMonthTooltip: nextMonthTooltip ?? this.nextMonthTooltip,
       fileUploadDropzoneTitle: fileUploadDropzoneTitle ?? this.fileUploadDropzoneTitle,
       fileUploadDefaultHint: fileUploadDefaultHint ?? this.fileUploadDefaultHint,
       fileUploadFailed: fileUploadFailed ?? this.fileUploadFailed,

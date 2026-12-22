@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/utils/meayar_numbering.dart';
 
 /// Calculates visible page numbers with ellipsis (-1) for large page sets.
 List<int> _calculatePaginationPages(int currentPage, int totalPages, int maxVisible) {
@@ -34,6 +35,7 @@ class MeayarPagination extends StatelessWidget {
     this.showLabels = false,
     this.previousLabel,
     this.nextLabel,
+    this.numberingSystem = MeayarNumberingSystem.latin,
   });
 
   final int currentPage; // 1-based
@@ -43,6 +45,9 @@ class MeayarPagination extends StatelessWidget {
   final bool showLabels;
   final String? previousLabel;
   final String? nextLabel;
+
+  /// Digits of the page numbers.
+  final MeayarNumberingSystem numberingSystem;
 
   void _selectPage(int page) {
     if (page < 1 || page > totalPages) return;
@@ -159,7 +164,7 @@ class MeayarPagination extends StatelessWidget {
                       height: actualButtonSize,
                       alignment: Alignment.center,
                       child: Text(
-                        '$pageNumber',
+                        numberingSystem.format('$pageNumber'),
                         style: (isSelected ? typography.textSmBold : typography.textSm).copyWith(
                           color: isSelected ? colors.textInverse : colors.textPrimary,
                         ),

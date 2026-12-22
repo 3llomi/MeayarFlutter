@@ -534,7 +534,7 @@ void main() {
       // Gregorian format
       expect(find.text('2026/11/22'), findsOneWidget);
       // Hijri format
-      final expectedHijri = '${hijri.hYear}/${hijri.hMonth.toString().padLeft(2, '0')}/${hijri.hDay.toString().padLeft(2, '0')}';
+      final expectedHijri = '${hijri.hYear}/${hijri.hMonth.toString().padLeft(2, '0')}/${hijri.hDay.toString().padLeft(2, '0')} AH';
       expect(find.text(expectedHijri), findsOneWidget);
     });
 
