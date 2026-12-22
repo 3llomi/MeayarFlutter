@@ -40,7 +40,7 @@ class MeayarSnackbar {
         backgroundColor: bg,
         duration: duration,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: meayar.shapes.medium),
+        shape: RoundedRectangleBorder(borderRadius: meayar.shapes.medium, side: resolved.side),
         content: Row(
           children: [
             if (icon != null) ...[
@@ -105,7 +105,7 @@ class MeayarSnackbarWidget extends StatelessWidget {
 
     return Material(
       color: bg,
-      borderRadius: meayar.shapes.medium,
+      shape: RoundedRectangleBorder(borderRadius: meayar.shapes.medium, side: resolved.side),
       elevation: 4.0,
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -166,8 +166,10 @@ class _MeayarSnackbarResolvedStyle {
     required this.fg,
     required this.actionColor,
     this.defaultIcon,
+    this.side = BorderSide.none,
   });
 
+  final BorderSide side;
   final Color bg;
   final Color fg;
   final Color actionColor;
@@ -177,18 +179,22 @@ class _MeayarSnackbarResolvedStyle {
     MeayarSnackbarStyle style,
     MeayarColors colors,
   ) {
+    // Both dark-filled styles need an outline to stand off a dark page.
+    final outline = colors.isDark ? BorderSide(color: colors.borderStrong) : BorderSide.none;
     switch (style) {
       case MeayarSnackbarStyle.inverse:
-        return const _MeayarSnackbarResolvedStyle(
+        return _MeayarSnackbarResolvedStyle(
           bg: MeayarPrimitives.neutral900,
           fg: Colors.white,
           actionColor: MeayarPrimitives.syrianGold400,
+          side: outline,
         );
       case MeayarSnackbarStyle.brand:
         return _MeayarSnackbarResolvedStyle(
-          bg: colors.backgroundBrand,
-          fg: colors.textInverse,
+          bg: MeayarPrimitives.syrianGreen400,
+          fg: Colors.white,
           actionColor: MeayarPrimitives.syrianGold400,
+          side: outline,
         );
       case MeayarSnackbarStyle.success:
         return _MeayarSnackbarResolvedStyle(

@@ -195,9 +195,11 @@ class MeayarDatePicker extends StatelessWidget {
                 child: Text(
                   selectedDate != null ? _formatDate(selectedDate!, effectiveLocale) : effectivePlaceholder,
                   style: typography.textSm.copyWith(
-                    color: selectedDate != null
-                        ? (enabled ? colors.textPrimary : colors.textDisabled)
-                        : colors.textDisabled,
+                    color: !enabled
+                        ? colors.textDisabled
+                        : selectedDate != null
+                            ? colors.textPrimary
+                            : colors.textTertiary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

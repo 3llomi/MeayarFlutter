@@ -100,7 +100,7 @@ class MeayarStepper extends StatelessWidget {
                 steps[index].title,
                 textAlign: TextAlign.center,
                 style: typography.textXsMedium.copyWith(
-                  color: isCurrent || isCompleted ? colors.textPrimary : colors.textDisabled,
+                  color: isCurrent || isCompleted ? colors.textPrimary : colors.textTertiary,
                   fontWeight: isCurrent ? FontWeight.w600 : FontWeight.w400,
                 ),
                 maxLines: 2,

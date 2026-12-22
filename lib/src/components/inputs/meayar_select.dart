@@ -89,9 +89,11 @@ class MeayarSelect<T> extends StatelessWidget {
                     child: Text(
                       selectedItem != null ? itemLabel(selectedItem as T) : effectivePlaceholder,
                       style: typography.textSm.copyWith(
-                        color: selectedItem != null
-                            ? (enabled ? colors.textPrimary : colors.textDisabled)
-                            : colors.textDisabled,
+                        color: !enabled
+                            ? colors.textDisabled
+                            : selectedItem != null
+                                ? colors.textPrimary
+                                : colors.textTertiary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

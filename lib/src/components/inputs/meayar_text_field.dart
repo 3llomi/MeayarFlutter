@@ -185,7 +185,9 @@ class _MeayarTextFieldState extends State<MeayarTextField> {
                   decoration: InputDecoration(
                     isDense: true,
                     hintText: widget.placeholder,
-                    hintStyle: typography.textSm.copyWith(color: colors.textDisabled),
+                    hintStyle: typography.textSm.copyWith(
+                      color: widget.enabled ? colors.textTertiary : colors.textDisabled,
+                    ),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 12.0),
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
