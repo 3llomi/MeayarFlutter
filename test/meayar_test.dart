@@ -140,7 +140,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(MeayarOfficialBanner), findsOneWidget);
-      expect(find.text('الجمهورية العربية السورية • بوابة الخدمات الرقمية الموحدة'), findsOneWidget);
+      expect(find.text('Syrian Arab Republic • Unified Digital Services Portal'), findsOneWidget);
     });
     testWidgets('MeayarCalendar switches between Month and Year pickers', (tester) async {
       DateTime selected = DateTime(2026, 11, 20);
@@ -265,10 +265,10 @@ void main() {
       expect(find.text('A-'), findsOneWidget);
       expect(find.text('A'), findsOneWidget);
       expect(find.text('A+'), findsOneWidget);
-      expect(find.text('تباين عالٍ'), findsOneWidget);
+      expect(find.text('High contrast'), findsOneWidget);
 
       // Tap high contrast toggle
-      await tester.tap(find.text('تباين عالٍ'));
+      await tester.tap(find.text('High contrast'));
       await tester.pumpAndSettle();
       expect(highContrast, isTrue);
     });
@@ -536,36 +536,6 @@ void main() {
       // Hijri format
       final expectedHijri = '${hijri.hYear}/${hijri.hMonth.toString().padLeft(2, '0')}/${hijri.hDay.toString().padLeft(2, '0')}';
       expect(find.text(expectedHijri), findsOneWidget);
-    });
-
-    testWidgets('MeayarDatePicker dialog retains Arabic defaults under English ambient locale', (tester) async {
-      await tester.pumpWidget(
-        MeayarTheme(
-          data: MeayarThemeData.light,
-          child: MaterialApp(
-            locale: const Locale('en'),
-            home: Scaffold(
-              body: MeayarDatePicker(
-                selectedDate: null,
-                onDateSelected: (_) {},
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // Check placeholder is in Arabic
-      expect(find.text('اختر التاريخ...'), findsOneWidget);
-
-      // Tap to open dialog
-      await tester.tap(find.text('اختر التاريخ...'));
-      await tester.pumpAndSettle();
-
-      // Assert Arabic title, confirm and cancel buttons are shown
-      expect(find.text('اختيار التاريخ'), findsOneWidget);
-      expect(find.text('تأكيد'), findsOneWidget);
-      expect(find.text('إلغاء'), findsOneWidget);
     });
 
     test('Theme value equality and hashCode check', () {

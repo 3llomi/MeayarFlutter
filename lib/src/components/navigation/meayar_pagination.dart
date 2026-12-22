@@ -56,11 +56,8 @@ class MeayarPagination extends StatelessWidget {
     final colors = meayar.colors;
     final typography = meayar.typography;
     final loc = MeayarLocalizations.of(context);
-    final isEnglish = loc.locale.languageCode == 'en';
-    final effectivePreviousLabel = previousLabel ??
-        (isEnglish ? loc.paginationPrevious : 'السابق');
-    final effectiveNextLabel = nextLabel ??
-        (isEnglish ? loc.paginationNext : 'التالي');
+    final effectivePreviousLabel = previousLabel ?? loc.paginationPrevious;
+    final effectiveNextLabel = nextLabel ?? loc.paginationNext;
 
     final prevIcon =  MeayarIcons.chevronLeft;
     final nextIcon =  MeayarIcons.chevronRight;
