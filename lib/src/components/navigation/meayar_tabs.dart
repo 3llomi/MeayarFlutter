@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 
 enum MeayarTabStyle {
   line,
@@ -13,13 +15,18 @@ class MeayarTabs extends StatelessWidget {
     required this.tabs,
     required this.selectedIndex,
     required this.onTabSelected,
-    this.style = MeayarTabStyle.line,
-  });
+    MeayarTabStyle? variant,
+    @Deprecated('Use variant instead.') MeayarTabStyle? style,
+  }) : variant = variant ?? style ?? MeayarTabStyle.line;
 
   final List<String> tabs;
   final int selectedIndex;
   final ValueChanged<int> onTabSelected;
-  final MeayarTabStyle style;
+  final MeayarTabStyle variant;
+
+  /// Old name of [variant].
+  @Deprecated('Use variant instead.')
+  MeayarTabStyle get style => variant;
 
   @override
   Widget build(BuildContext context) {
@@ -27,14 +34,22 @@ class MeayarTabs extends StatelessWidget {
     final colors = meayar.colors;
     final typography = meayar.typography;
 
-    if (style == MeayarTabStyle.pill) {
-      return Container(
-        padding: const EdgeInsets.all(4.0),
-        decoration: BoxDecoration(
-          color: colors.backgroundSubtle,
-          borderRadius: meayar.shapes.medium,
-        ),
-        child: Row(
+    if (variant == MeayarTabStyle.pill) {
+      return Stack(
+        children: [
+          Positioned.fill(
+            top: 2.0,
+            bottom: 2.0,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.backgroundSubtle,
+                borderRadius: meayar.shapes.medium,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4.0),
+            child: Row(
           children: List.generate(tabs.length, (index) {
             final isSelected = selectedIndex == index;
             // Matched-RGB alpha interpolation avoids interpolating through dark grey
@@ -44,7 +59,7 @@ class MeayarTabs extends StatelessWidget {
             final targetText = isSelected ? colors.textBrand : colors.textTertiary;
 
             return Expanded(
-              child: AnimatedContainer(
+              child: MeayarTapTarget(child: Semantics(button: true, selected: isSelected, child: MeayarFocusRing(borderRadius: meayar.shapes.small, child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
                 decoration: BoxDecoration(
                   color: targetBg,
@@ -64,10 +79,12 @@ class MeayarTabs extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
+              )))),
             );
           }),
         ),
+          ),
+        ],
       );
     }
 
@@ -85,11 +102,11 @@ class MeayarTabs extends StatelessWidget {
               : colors.borderBrand.withValues(alpha: 0.0);
 
           return Expanded(
-            child: InkWell(
+            child: Semantics(button: true, selected: isSelected, child: MeayarFocusRing(inset: true, child: InkWell(
               onTap: () => onTabSelected(index),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
-                padding: const EdgeInsets.symmetric(vertical: 12.0),
+                padding: const EdgeInsets.symmetric(vertical: 13.0),
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
@@ -106,7 +123,7 @@ class MeayarTabs extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
+            ))),
           );
         }),
       ),

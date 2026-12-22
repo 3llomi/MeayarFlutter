@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 
 /// Official MEAYAR Accordion / Expandable panel component.
 class MeayarAccordion extends StatefulWidget {
@@ -53,7 +54,7 @@ class _MeayarAccordionState extends State<MeayarAccordion> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          InkWell(
+          Semantics(button: true, expanded: _isExpanded, child: MeayarFocusRing(inset: true, borderRadius: shape, child: InkWell(
             onTap: () => setState(() => _isExpanded = !_isExpanded),
             child: Padding(
               padding: widget.padding,
@@ -93,7 +94,7 @@ class _MeayarAccordionState extends State<MeayarAccordion> {
                 ],
               ),
             ),
-          ),
+          ))),
           AnimatedCrossFade(
             firstChild: const SizedBox.shrink(),
             secondChild: Column(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
+import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
 import '../buttons/meayar_button.dart';
 
@@ -8,19 +9,25 @@ class MeayarCookieConsent extends StatelessWidget {
   const MeayarCookieConsent({
     super.key,
     required this.onAcceptAll,
-    this.title = 'إشعار الخصوصية وملفات تعريف الارتباط',
-    this.description = 'تستخدم بوابة معيار للخدمات الحكومية ملفات تعريف الارتباط الأساسية لضمان أمان الجلسات وتقديم الخدمات الرقمية الموثوقة وفق معايير الخصوصية الوطنية.',
-    this.acceptText = 'قبول الكل',
+    this.title,
+    this.description,
+    this.acceptText,
     this.onCustomize,
-    this.customizeText = 'تخصيص الإعدادات',
+    this.customizeText,
     this.onDecline,
-    this.declineText = 'الضرورية فقط',
+    this.declineText,
   });
 
   final VoidCallback onAcceptAll;
-  final String title;
-  final String description;
-  final String acceptText;
+
+  /// Texts left null come from [MeayarLocalizations].
+  final String? title;
+  final String? description;
+  final String? acceptText;
+  /// Called when the customize button is pressed; the button is hidden when null.
+  ///
+  /// The banner has no preferences panel of its own: open your app's cookie
+  /// settings page or sheet here.
   final VoidCallback? onCustomize;
   final String? customizeText;
   final VoidCallback? onDecline;
@@ -32,11 +39,12 @@ class MeayarCookieConsent extends StatelessWidget {
     final colors = meayar.colors;
     final typography = meayar.typography;
 
-    final effectiveTitle = title;
-    final effectiveDescription = description;
-    final effectiveAccept = acceptText;
-    final effectiveCustomize = customizeText;
-    final effectiveDecline = declineText;
+    final loc = MeayarLocalizations.of(context);
+    final effectiveTitle = title ?? loc.cookieConsentTitle;
+    final effectiveDescription = description ?? loc.cookieConsentDescription;
+    final effectiveAccept = acceptText ?? loc.cookieConsentAccept;
+    final effectiveCustomize = customizeText ?? loc.cookieConsentCustomize;
+    final effectiveDecline = declineText ?? loc.cookieConsentDecline;
 
     return Container(
       padding: const EdgeInsets.all(20.0),
