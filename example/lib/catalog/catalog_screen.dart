@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:meayar_flutter/meayar.dart';
+import '../high_contrast.dart';
 
 /// Interactive Component Catalog for MEAYAR Flutter Design System.
 /// Complete implementation of all 36 Syrian visual identity components.
@@ -86,7 +87,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
   int _selectedCalendarTypeIndex = 0;
 
   // Accessibility Toolbar State
-  bool _isHighContrastDemo = false;
 
   // Drawer Selected Item State
   String _selectedDrawerItem = 'services';
@@ -306,12 +306,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   style: typography.textSmMedium.copyWith(color: colors.textSecondary),
                 ),
                 const SizedBox(height: 8.0),
-                Row(
+                Wrap(
+                  spacing: 8.0,
+                  runSpacing: 8.0,
                   children: const [
                     MeayarTag(text: 'ممتلئ Filled', color: MeayarTagColor.primary, hierarchy: MeayarTagHierarchy.filled),
-                    SizedBox(width: 8.0),
                     MeayarTag(text: 'ثانوي Secondary', color: MeayarTagColor.primary, hierarchy: MeayarTagHierarchy.secondary),
-                    SizedBox(width: 8.0),
                     MeayarTag(text: 'محدد Outlined', color: MeayarTagColor.primary, hierarchy: MeayarTagHierarchy.outlined),
                   ],
                 ),
@@ -429,7 +429,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   ),
                 ),
                 const SizedBox(height: 16.0),
-                Row(
+                Wrap(
+                  spacing: 8.0,
+                  runSpacing: 8.0,
                   children: [
                     MeayarButton(
                       text: 'انقر لتفعيل التحميل',
@@ -443,7 +445,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       variant: MeayarButtonVariant.primary,
                       leading: const Icon(MeayarIcons.add),
                     ),
-                    const SizedBox(width: 8.0),
                     const MeayarButton(
                       text: 'معطل (Disabled)',
                       enabled: false,
@@ -566,6 +567,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 const SizedBox(height: 16.0),
                 MeayarTextField(
                   label: 'البريد الإلكتروني',
+                  keyboardType: TextInputType.emailAddress,
                   isError: true,
                   errorMessage: 'صيغة البريد الإلكتروني غير صالحة',
                   leading: const Icon(MeayarIcons.warning),
@@ -1675,8 +1677,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   onFontScaleDecrease: () {},
                   onFontScaleReset: () {},
                   onFontScaleIncrease: () {},
-                  isHighContrast: _isHighContrastDemo,
-                  onToggleHighContrast: (v) => setState(() => _isHighContrastDemo = v),
+                  isHighContrast: highContrast.value,
+                  onToggleHighContrast: (v) => setState(() => highContrast.value = v),
                 ),
               ],
             ),

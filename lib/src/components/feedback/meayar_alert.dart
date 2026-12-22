@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
+import '../../core/localization/meayar_localizations.dart';
 
 enum MeayarAlertStyle {
   primary,
@@ -49,7 +52,7 @@ class MeayarAlert extends StatelessWidget {
       case MeayarAlertStyle.primary:
         bg = colors.backgroundBrand;
         fgTitle = colors.textInverse;
-        fgDesc = colors.textInverse.withValues(alpha: 0.85);
+        fgDesc = colors.isDark ? colors.textInverse : colors.textInverse.withValues(alpha: 0.85);
         iconColor = colors.textInverse;
         border = null;
         break;
@@ -99,12 +102,7 @@ class MeayarAlert extends StatelessWidget {
 
     final shape = borderRadius ?? meayar.shapes.small;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: shape,
-        border: border != null ? Border.fromBorderSide(border) : null,
-      ),
+    final Widget body = Padding(
       padding: const EdgeInsets.all(14.0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,19 +140,41 @@ class MeayarAlert extends StatelessWidget {
               ],
             ),
           ),
-          if (onDismiss != null) ...[
-            const SizedBox(width: 8.0),
-            InkWell(
-              onTap: onDismiss,
-              borderRadius: meayar.shapes.extraSmall,
-              child: Padding(
-                padding: const EdgeInsets.all(4.0),
-                child: Icon(MeayarIcons.close, size: 16.0, color: fgDesc),
-              ),
-            ),
-          ],
+          // Room for the close button stacked above (8 gap + 24).
+          if (onDismiss != null) const SizedBox(width: 32.0),
         ],
       ),
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: shape,
+        border: border != null ? Border.fromBorderSide(border) : null,
+      ),
+      child: onDismiss == null
+          ? body
+          : Stack(
+              children: [
+                body,
+                // 14 padding - (48 - 24) / 2 = 2
+                PositionedDirectional(
+                  top: 2.0,
+                  end: 2.0,
+                  child: MeayarTapTarget(
+                    minWidth: 48.0,
+                    child: Semantics(button: true, label: MeayarLocalizations.of(context).closeLabel, child: MeayarFocusRing(child: InkWell(
+                      onTap: onDismiss,
+                      borderRadius: meayar.shapes.extraSmall,
+                      child: Padding(
+                        padding: const EdgeInsets.all(4.0),
+                        child: Icon(MeayarIcons.close, size: 16.0, color: fgDesc),
+                      ),
+                    ))),
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }
@@ -225,11 +245,7 @@ class MeayarToast extends StatelessWidget {
       side: BorderSide(color: borderCol, width: 1.0),
     );
 
-    return Material(
-      color: bg,
-      shape: shape,
-      elevation: 4.0,
-      child: Padding(
+    final Widget body = Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -255,20 +271,42 @@ class MeayarToast extends StatelessWidget {
                 ],
               ),
             ),
-            if (onClose != null) ...[
-              const SizedBox(width: 8.0),
-              InkWell(
-                onTap: onClose,
-                borderRadius: BorderRadius.circular(4.0),
-                child: Padding(
-                  padding: const EdgeInsets.all(4.0),
-                  child: Icon(MeayarIcons.close, size: 16.0, color: colors.iconSecondary),
-                ),
-              ),
-            ],
+            // Room for the close button stacked above (8 gap + 24).
+            if (onClose != null) const SizedBox(width: 32.0),
           ],
         ),
-      ),
+    );
+
+    return Material(
+      color: bg,
+      shape: shape,
+      elevation: 4.0,
+      child: onClose == null
+          ? body
+          : ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48.0),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  body,
+                  // 16 padding - (48 - 24) / 2 = 4
+                  PositionedDirectional(
+                    end: 4.0,
+                    child: MeayarTapTarget(
+                      minWidth: 48.0,
+                      child: Semantics(button: true, label: MeayarLocalizations.of(context).closeLabel, child: MeayarFocusRing(child: InkWell(
+                        onTap: onClose,
+                        borderRadius: BorderRadius.circular(4.0),
+                        child: Padding(
+                          padding: const EdgeInsets.all(4.0),
+                          child: Icon(MeayarIcons.close, size: 16.0, color: colors.iconSecondary),
+                        ),
+                      ))),
+                    ),
+                  ),
+                ],
+              ),
+            ),
     );
   }
 }

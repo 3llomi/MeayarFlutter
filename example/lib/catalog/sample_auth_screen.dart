@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:meayar_flutter/meayar.dart';
+import '../high_contrast.dart';
 
 /// Official Syrian National Digital Identity Authentication Screen.
 class MeayarAuthScreen extends StatefulWidget {
@@ -25,7 +26,6 @@ class _MeayarAuthScreenState extends State<MeayarAuthScreen> {
   bool _rememberMe = true;
   bool _isLoading = false;
   bool _authSuccess = false;
-  bool _isHighContrast = false;
 
   @override
   Widget build(BuildContext context) {
@@ -45,8 +45,8 @@ class _MeayarAuthScreenState extends State<MeayarAuthScreen> {
             onFontScaleDecrease: () {},
             onFontScaleReset: () {},
             onFontScaleIncrease: () {},
-            isHighContrast: _isHighContrast,
-            onToggleHighContrast: (val) => setState(() => _isHighContrast = val),
+            isHighContrast: highContrast.value,
+            onToggleHighContrast: (val) => setState(() => highContrast.value = val),
           ),
 
           Expanded(

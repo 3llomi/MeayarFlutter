@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 
 /// Official MEAYAR Checkbox with label and description support.
 class MeayarCheckbox extends StatelessWidget {
@@ -11,6 +13,7 @@ class MeayarCheckbox extends StatelessWidget {
     this.enabled = true,
     this.label,
     this.description,
+    this.semanticLabel,
   });
 
   final bool value;
@@ -18,6 +21,9 @@ class MeayarCheckbox extends StatelessWidget {
   final bool enabled;
   final String? label;
   final String? description;
+
+  /// Screen reader name, for a control without a [label].
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -56,14 +62,39 @@ class MeayarCheckbox extends StatelessWidget {
           : null,
     );
 
+    Widget semantics(Widget child) => MergeSemantics(
+          child: Semantics(
+            checked: value,
+            enabled: isInteractive,
+            label: semanticLabel,
+            child: child,
+          ),
+        );
+
     if (label == null && description == null) {
-      return GestureDetector(
-        onTap: isInteractive ? () => onChanged!(!value) : null,
-        child: box,
+      return MeayarHitSlop(
+        maxStart: 48.0,
+        maxEnd: 48.0,
+        child: semantics(MeayarTapTarget(
+          child: MeayarFocusRing(
+            borderRadius: const BorderRadius.all(Radius.circular(6.0)),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: isInteractive ? () => onChanged!(!value) : null,
+                borderRadius: const BorderRadius.all(Radius.circular(6.0)),
+                child: box,
+              ),
+            ),
+          ),
+        )),
       );
     }
 
-    return InkWell(
+    return semantics(MeayarTapTarget(
+      child: MeayarFocusRing(
+        borderRadius: meayar.shapes.small,
+        child: InkWell(
       onTap: isInteractive ? () => onChanged!(!value) : null,
       borderRadius: meayar.shapes.small,
       child: Padding(
@@ -105,7 +136,9 @@ class MeayarCheckbox extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ),
+      ),
+    ));
   }
 }
 
@@ -119,6 +152,7 @@ class MeayarRadio<T> extends StatelessWidget {
     this.enabled = true,
     this.label,
     this.description,
+    this.semanticLabel,
   });
 
   final T value;
@@ -127,6 +161,9 @@ class MeayarRadio<T> extends StatelessWidget {
   final bool enabled;
   final String? label;
   final String? description;
+
+  /// Screen reader name, for a control without a [label].
+  final String? semanticLabel;
 
   bool get isSelected => value == groupValue;
 
@@ -167,14 +204,39 @@ class MeayarRadio<T> extends StatelessWidget {
           : null,
     );
 
+    Widget semantics(Widget child) => MergeSemantics(
+          child: Semantics(
+            checked: isSelected, inMutuallyExclusiveGroup: true,
+            enabled: isInteractive,
+            label: semanticLabel,
+            child: child,
+          ),
+        );
+
     if (label == null && description == null) {
-      return GestureDetector(
-        onTap: isInteractive ? () => onChanged!(value) : null,
-        child: circle,
+      return MeayarHitSlop(
+        maxStart: 48.0,
+        maxEnd: 48.0,
+        child: semantics(MeayarTapTarget(
+          child: MeayarFocusRing(
+            borderRadius: const BorderRadius.all(Radius.circular(10.0)),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: isInteractive ? () => onChanged!(value) : null,
+                borderRadius: const BorderRadius.all(Radius.circular(10.0)),
+                child: circle,
+              ),
+            ),
+          ),
+        )),
       );
     }
 
-    return InkWell(
+    return semantics(MeayarTapTarget(
+      child: MeayarFocusRing(
+        borderRadius: meayar.shapes.small,
+        child: InkWell(
       onTap: isInteractive ? () => onChanged!(value) : null,
       borderRadius: meayar.shapes.small,
       child: Padding(
@@ -216,7 +278,9 @@ class MeayarRadio<T> extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ),
+      ),
+    ));
   }
 }
 
@@ -229,6 +293,7 @@ class MeayarSwitch extends StatelessWidget {
     this.enabled = true,
     this.label,
     this.description,
+    this.semanticLabel,
   });
 
   final bool value;
@@ -236,6 +301,9 @@ class MeayarSwitch extends StatelessWidget {
   final bool enabled;
   final String? label;
   final String? description;
+
+  /// Screen reader name, for a control without a [label].
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -256,7 +324,9 @@ class MeayarSwitch extends StatelessWidget {
             ? colors.backgroundDisabled
             : value
                 ? colors.backgroundBrand
-                : colors.backgroundMuted,
+                : colors.isDark
+                    ? colors.borderStrong
+                    : colors.borderDefault,
       ),
       child: AnimatedAlign(
         duration: const Duration(milliseconds: 200),
@@ -279,14 +349,39 @@ class MeayarSwitch extends StatelessWidget {
       ),
     );
 
+    Widget semantics(Widget child) => MergeSemantics(
+          child: Semantics(
+            toggled: value,
+            enabled: isInteractive,
+            label: semanticLabel,
+            child: child,
+          ),
+        );
+
     if (label == null && description == null) {
-      return GestureDetector(
-        onTap: isInteractive ? () => onChanged!(!value) : null,
-        child: track,
+      return MeayarHitSlop(
+        maxStart: 48.0,
+        maxEnd: 48.0,
+        child: semantics(MeayarTapTarget(
+          child: MeayarFocusRing(
+            borderRadius: const BorderRadius.all(Radius.circular(12.0)),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: isInteractive ? () => onChanged!(!value) : null,
+                borderRadius: const BorderRadius.all(Radius.circular(12.0)),
+                child: track,
+              ),
+            ),
+          ),
+        )),
       );
     }
 
-    return InkWell(
+    return semantics(MeayarTapTarget(
+      child: MeayarFocusRing(
+        borderRadius: meayar.shapes.small,
+        child: InkWell(
       onTap: isInteractive ? () => onChanged!(!value) : null,
       borderRadius: meayar.shapes.small,
       child: Padding(
@@ -324,6 +419,8 @@ class MeayarSwitch extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ),
+      ),
+    ));
   }
 }

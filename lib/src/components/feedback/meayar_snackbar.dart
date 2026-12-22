@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/theme/meayar_colors.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
+import '../../core/localization/meayar_localizations.dart';
 
 enum MeayarSnackbarStyle {
   inverse,
@@ -40,7 +43,7 @@ class MeayarSnackbar {
         backgroundColor: bg,
         duration: duration,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: meayar.shapes.medium),
+        shape: RoundedRectangleBorder(borderRadius: meayar.shapes.medium, side: resolved.side),
         content: Row(
           children: [
             if (icon != null) ...[
@@ -105,10 +108,14 @@ class MeayarSnackbarWidget extends StatelessWidget {
 
     return Material(
       color: bg,
-      borderRadius: meayar.shapes.medium,
+      shape: RoundedRectangleBorder(borderRadius: meayar.shapes.medium, side: resolved.side),
       elevation: 4.0,
       clipBehavior: Clip.antiAlias,
-      child: Padding(
+      child: MeayarHitHost(
+        child: ConstrainedBox(
+        // A 48px target needs a 48px card (44 without it).
+        constraints: BoxConstraints(minHeight: actionLabel != null || onDismissClick != null ? 48.0 : 0.0),
+        child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
         child: Row(
           children: [
@@ -123,31 +130,60 @@ class MeayarSnackbarWidget extends StatelessWidget {
               ),
               const SizedBox(width: 12.0),
             ],
+            // The action stays beside the message; it drops below only when both
+            // do not fit on one line.
             Expanded(
-              child: Text(
-                message,
-                style: typography.textSmMedium.copyWith(color: fg),
+              child: OverflowBar(
+                alignment: MainAxisAlignment.spaceBetween,
+                spacing: 12.0,
+                overflowSpacing: 4.0,
+                children: [
+                  Text(
+                    message,
+                    style: typography.textSmMedium.copyWith(color: fg),
+                  ),
+                  if (actionLabel != null)
+                    // Grows towards the message, never over the dismiss button.
+                    MeayarHitSlop(
+                      maxStart: 48.0,
+                      maxEnd: onDismissClick != null ? 0.0 : 16.0,
+                      child: Semantics(
+                        button: true,
+                        child: MeayarFocusRing(
+                          child: InkWell(
+                            onTap: onActionClick,
+                            child: Text(
+                              actionLabel!,
+                              style: typography.textSmBold.copyWith(color: actionColor),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
-            if (actionLabel != null) ...[
-              const SizedBox(width: 12.0),
-              GestureDetector(
-                onTap: onActionClick,
-                child: Text(
-                  actionLabel!,
-                  style: typography.textSmBold.copyWith(color: actionColor),
-                ),
-              ),
-            ],
             if (onDismissClick != null) ...[
               const SizedBox(width: 8.0),
-              GestureDetector(
-                onTap: onDismissClick,
-                child: Icon(MeayarIcons.close, size: 18.0, color: fg),
+              MeayarHitSlop(
+                maxStart: actionLabel != null ? 8.0 : 48.0,
+                maxEnd: 16.0,
+                child: Semantics(
+                  button: true,
+                  label: MeayarLocalizations.of(context).closeLabel,
+                  child: MeayarFocusRing(
+                    child: InkWell(
+                      onTap: onDismissClick,
+                      child: Icon(MeayarIcons.close, size: 18.0, color: fg),
+                    ),
+                  ),
+                ),
               ),
             ],
           ],
         ),
+      ),
+      ),
       ),
     );
   }
@@ -159,8 +195,10 @@ class _MeayarSnackbarResolvedStyle {
     required this.fg,
     required this.actionColor,
     this.defaultIcon,
+    this.side = BorderSide.none,
   });
 
+  final BorderSide side;
   final Color bg;
   final Color fg;
   final Color actionColor;
@@ -170,18 +208,22 @@ class _MeayarSnackbarResolvedStyle {
     MeayarSnackbarStyle style,
     MeayarColors colors,
   ) {
+    // Both dark-filled styles need an outline to stand off a dark page.
+    final outline = colors.isDark ? BorderSide(color: colors.borderStrong) : BorderSide.none;
     switch (style) {
       case MeayarSnackbarStyle.inverse:
-        return const _MeayarSnackbarResolvedStyle(
+        return _MeayarSnackbarResolvedStyle(
           bg: MeayarPrimitives.neutral900,
           fg: Colors.white,
           actionColor: MeayarPrimitives.syrianGold400,
+          side: outline,
         );
       case MeayarSnackbarStyle.brand:
         return _MeayarSnackbarResolvedStyle(
-          bg: colors.backgroundBrand,
-          fg: colors.textInverse,
+          bg: MeayarPrimitives.syrianGreen400,
+          fg: Colors.white,
           actionColor: MeayarPrimitives.syrianGold400,
+          side: outline,
         );
       case MeayarSnackbarStyle.success:
         return _MeayarSnackbarResolvedStyle(

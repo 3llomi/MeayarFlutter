@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../core/icons/meayar_icons.dart';
+import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/utils/content_direction.dart';
+import '../../core/widgets/meayar_tap_target.dart';
 import '../display/meayar_avatar.dart';
 import '../display/meayar_divider.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 
 class MeayarDrawerItemData {
   const MeayarDrawerItemData({
@@ -29,12 +34,13 @@ class MeayarDrawerContent extends StatelessWidget {
     this.userName,
     this.userNationalId,
     this.onLogoutClick,
-    this.logoutText = 'تسجيل الخروج',
-    this.headerTitle = 'بوابة الخدمات الحكومية',
-    this.headerSubtitle = 'الجمهورية العربية السورية',
-    this.footerText = 'معيار • الهوية الرقمية السورية',
+    this.logoutText,
+    this.headerTitle,
+    this.headerSubtitle,
+    this.footerText,
     this.width = 320.0,
     this.useSafeArea = true,
+    this.nationalIdLabel,
   });
 
   final List<MeayarDrawerItemData> items;
@@ -42,6 +48,8 @@ class MeayarDrawerContent extends StatelessWidget {
   final String? userName;
   final String? userNationalId;
   final VoidCallback? onLogoutClick;
+
+  /// Texts left null come from [MeayarLocalizations].
   final String? logoutText;
   final String? headerTitle;
   final String? headerSubtitle;
@@ -49,15 +57,19 @@ class MeayarDrawerContent extends StatelessWidget {
   final double? width;
   final bool useSafeArea;
 
+  /// Defaults to [MeayarLocalizations.drawerNationalId].
+  final String? nationalIdLabel;
+
   @override
   Widget build(BuildContext context) {
     final meayar = context.meayar;
     final colors = meayar.colors;
     final typography = meayar.typography;
-    final effectiveHeaderTitle = headerTitle ?? 'بوابة الخدمات الحكومية';
-    final effectiveHeaderSubtitle = headerSubtitle ?? 'الجمهورية العربية السورية';
-    final effectiveFooterText = footerText ?? 'معيار • الهوية الرقمية السورية';
-    final effectiveLogout = logoutText ?? 'تسجيل الخروج';
+    final loc = MeayarLocalizations.of(context);
+    final effectiveHeaderTitle = headerTitle ?? loc.drawerHeaderTitle;
+    final effectiveHeaderSubtitle = headerSubtitle ?? loc.drawerHeaderSubtitle;
+    final effectiveFooterText = footerText ?? loc.drawerFooterText;
+    final effectiveLogout = logoutText ?? loc.drawerLogout;
 
     final innerContent = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
@@ -123,7 +135,7 @@ class MeayarDrawerContent extends StatelessWidget {
                             ),
                             if (userNationalId != null)
                               Text(
-                                'الرقم الوطني: $userNationalId',
+                                '${nationalIdLabel ?? loc.drawerNationalId}: $userNationalId',
                                 style: typography.textXs.copyWith(color: colors.textTertiary),
                               ),
                           ],
@@ -142,15 +154,15 @@ class MeayarDrawerContent extends StatelessWidget {
               Expanded(
                 child: ListView.separated(
                   itemCount: items.length,
-                  separatorBuilder: (ctx, i) => const SizedBox(height: 4.0),
+                  separatorBuilder: (ctx, i) => const SizedBox.shrink(),
                   itemBuilder: (context, index) {
                     final item = items[index];
                     final isSelected = item.isSelected;
 
-                    return Material(
+                    return MeayarTapTarget(child: Material(
                       color: isSelected ? colors.backgroundBrandSubtle : Colors.transparent,
                       borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                      child: InkWell(
+                      child: Semantics(button: true, selected: isSelected, child: MeayarFocusRing(inset: true, borderRadius: const BorderRadius.all(Radius.circular(8.0)), child: InkWell(
                         onTap: () => onItemSelected(item),
                         borderRadius: const BorderRadius.all(Radius.circular(8.0)),
                         child: Padding(
@@ -181,6 +193,7 @@ class MeayarDrawerContent extends StatelessWidget {
                                   ),
                                   child: Text(
                                     item.badge!,
+                                    textDirection: contentDirection(item.badge!),
                                     style: typography.text2xsMedium.copyWith(
                                       color: isSelected ? colors.textInverse : colors.textSecondary,
                                     ),
@@ -189,30 +202,35 @@ class MeayarDrawerContent extends StatelessWidget {
                             ],
                           ),
                         ),
-                      ),
-                    );
+                      ))),
+                    ));
                   },
                 ),
               ),
 
               if (onLogoutClick != null) ...[
                 const MeayarDivider(),
-                InkWell(
+                MeayarHitSlop(child: MeayarFocusRing(inset: true, child: InkWell(
                   onTap: onLogoutClick,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 4.0),
                     child: Row(
                       children: [
-                        Icon(MeayarIcons.logOut, size: 18.0, color: colors.textError),
+                        Transform.flip(
+                          flipX: Directionality.of(context) == TextDirection.rtl,
+                          child: Icon(MeayarIcons.logOut, size: 18.0, color: colors.textError),
+                        ),
                         const SizedBox(width: 8.0),
-                        Text(
-                          effectiveLogout,
-                          style: typography.textSmMedium.copyWith(color: colors.textError),
+                        Flexible(
+                          child: Text(
+                            effectiveLogout,
+                            style: typography.textSmMedium.copyWith(color: colors.textError),
+                          ),
                         ),
                       ],
                     ),
                   ),
-                ),
+                ))),
               ],
 
               if (effectiveFooterText.isNotEmpty) ...[
@@ -228,11 +246,11 @@ class MeayarDrawerContent extends StatelessWidget {
           ),
         );
 
-    return Container(
+    return MeayarHitHost(child: Container(
       width: width,
       color: colors.backgroundSurface,
       child: useSafeArea ? SafeArea(child: innerContent) : innerContent,
-    );
+    ));
   }
 }
 
@@ -251,6 +269,7 @@ class MeayarDrawer extends StatelessWidget {
     this.footerText,
     this.width = 320.0,
     this.useSafeArea = true,
+    this.nationalIdLabel,
   });
 
   final List<MeayarDrawerItemData> items;
@@ -264,6 +283,9 @@ class MeayarDrawer extends StatelessWidget {
   final String? footerText;
   final double? width;
   final bool useSafeArea;
+
+  /// Defaults to [MeayarLocalizations.drawerNationalId].
+  final String? nationalIdLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -285,6 +307,7 @@ class MeayarDrawer extends StatelessWidget {
         footerText: footerText,
         width: width,
         useSafeArea: useSafeArea,
+        nationalIdLabel: nationalIdLabel,
       ),
     );
   }
@@ -348,6 +371,7 @@ class MeayarModalNavigationDrawerState extends State<MeayarModalNavigationDrawer
   late AnimationController _animController;
   late Animation<double> _animation;
   MeayarDrawerController? _internalController;
+  final _scopeNode = FocusScopeNode(debugLabel: 'MeayarModalNavigationDrawer');
 
   MeayarDrawerController get _effectiveController =>
       widget.controller ?? (_internalController ??= MeayarDrawerController());
@@ -394,6 +418,7 @@ class MeayarModalNavigationDrawerState extends State<MeayarModalNavigationDrawer
   void dispose() {
     _effectiveController.removeListener(_handleControllerChange);
     _animController.dispose();
+    _scopeNode.dispose();
     _internalController?.dispose();
     super.dispose();
   }
@@ -401,6 +426,10 @@ class MeayarModalNavigationDrawerState extends State<MeayarModalNavigationDrawer
   void _handleControllerChange() {
     if (_effectiveController.isOpen) {
       _animController.forward();
+      // After the frame that mounts the drawer and unfocuses the content.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && isOpen) _scopeNode.requestFocus();
+      });
     } else {
       _animController.reverse();
     }
@@ -448,7 +477,7 @@ class MeayarModalNavigationDrawerState extends State<MeayarModalNavigationDrawer
         fit: StackFit.expand,
         children: [
           // Content over which drawer slides (TopAppBar, Screen, BottomNavigationBar)
-          widget.child,
+          ExcludeFocus(excluding: isOpen, child: widget.child),
 
           // Edge gesture detector to open drawer by swiping from screen start edge
           if (widget.gesturesEnabled && !isOpen)
@@ -470,7 +499,13 @@ class MeayarModalNavigationDrawerState extends State<MeayarModalNavigationDrawer
             builder: (context, _) {
               if (_animation.value == 0.0) return const SizedBox.shrink();
 
-              return Stack(
+              // Modal: nothing behind is read or focused, and Escape closes.
+              return BlockSemantics(
+                child: CallbackShortcuts(
+                  bindings: {const SingleActivator(LogicalKeyboardKey.escape): close},
+                  child: FocusScope(
+                    node: _scopeNode,
+                    child: Stack(
                 fit: StackFit.expand,
                 children: [
                   // Full-screen Dimming Scrim with tap & swipe to dismiss
@@ -515,6 +550,9 @@ class MeayarModalNavigationDrawerState extends State<MeayarModalNavigationDrawer
                     ),
                   ),
                 ],
+                    ),
+                  ),
+                ),
               );
             },
           ),
@@ -543,7 +581,11 @@ class MeayarNavigationDrawer extends StatelessWidget {
     this.footerText,
     this.scrimColor = const Color(0x80000000),
     this.gesturesEnabled = true,
+    this.nationalIdLabel,
   });
+
+  /// Defaults to [MeayarLocalizations.drawerNationalId].
+  final String? nationalIdLabel;
 
   final List<MeayarDrawerItemData> items;
   final ValueChanged<MeayarDrawerItemData> onItemSelected;
@@ -579,6 +621,7 @@ class MeayarNavigationDrawer extends StatelessWidget {
         headerTitle: headerTitle,
         headerSubtitle: headerSubtitle,
         footerText: footerText,
+        nationalIdLabel: nationalIdLabel,
       ),
       child: child,
     );

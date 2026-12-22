@@ -84,7 +84,8 @@ class MeayarTable<T> extends StatelessWidget {
         final effectiveMinWidth = minWidth != null
             ? math.max(minWidth!, minContentWidth)
             : minContentWidth;
-        final effectiveTableWidth = math.max(availableWidth, effectiveMinWidth);
+        // Less the 1 px border on each side, or the table always scrolls by 2 px.
+        final effectiveTableWidth = math.max(availableWidth - 2.0, effectiveMinWidth);
 
         Widget buildRow(int index) {
           final item = items[index];
@@ -114,9 +115,12 @@ class MeayarTable<T> extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
           child: Row(
             children: columns.map((col) {
-              final headerText = Text(
-                col.title,
-                style: typography.textXsMedium.copyWith(color: colors.textSecondary),
+              final headerText = Align(
+                alignment: col.alignment,
+                child: Text(
+                  col.title,
+                  style: typography.textXsMedium.copyWith(color: colors.textSecondary),
+                ),
               );
               if (col.width != null) {
                 return SizedBox(width: col.width, child: headerText);

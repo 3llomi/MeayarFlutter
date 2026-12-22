@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
 import 'meayar_form_field_wrapper.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 
 /// Official MEAYAR Select / Dropdown menu widget.
 class MeayarSelect<T> extends StatelessWidget {
@@ -60,13 +62,18 @@ class MeayarSelect<T> extends StatelessWidget {
       errorMessage: errorMessage,
       isError: isError,
       enabled: enabled,
+      labelledByChild: true,
       child: Builder(
         builder: (triggerContext) {
-          return InkWell(
+          return MeayarTapTarget(child: MergeSemantics(child: Semantics(
+            button: true,
+            enabled: enabled,
+            label: label,
+            child: MeayarFocusRing(borderRadius: effectiveRadius, child: InkWell(
             onTap: enabled ? () => _showSelection(triggerContext) : null,
             borderRadius: effectiveRadius,
             child: Container(
-              height: 44.0,
+              constraints: const BoxConstraints(minHeight: 44.0),
               padding: const EdgeInsets.symmetric(horizontal: 12.0),
               decoration: BoxDecoration(
                 color: enabled ? colors.backgroundSubtle : colors.backgroundDisabled,
@@ -89,9 +96,11 @@ class MeayarSelect<T> extends StatelessWidget {
                     child: Text(
                       selectedItem != null ? itemLabel(selectedItem as T) : effectivePlaceholder,
                       style: typography.textSm.copyWith(
-                        color: selectedItem != null
-                            ? (enabled ? colors.textPrimary : colors.textDisabled)
-                            : colors.textDisabled,
+                        color: !enabled
+                            ? colors.textDisabled
+                            : selectedItem != null
+                                ? colors.textPrimary
+                                : colors.textTertiary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -105,7 +114,7 @@ class MeayarSelect<T> extends StatelessWidget {
                 ],
               ),
             ),
-          );
+          )))));
         },
       ),
     );
@@ -147,20 +156,26 @@ class MeayarSelect<T> extends StatelessWidget {
         return PopupMenuItem<T>(
           value: item,
           height: 44.0,
-          padding: const EdgeInsets.symmetric(horizontal: 14.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          padding: EdgeInsets.zero,
+          child: MeayarFocusRing(fromAncestor: true, inset: true, child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
+            child: Semantics(selected: isSelected, child: Row(
             children: [
-              Text(
-                itemLabel(item),
-                style: (isSelected ? typography.textSmBold : typography.textSm).copyWith(
-                  color: isSelected ? colors.textBrand : colors.textPrimary,
+              // Long options wrap, like the web Select.
+              Expanded(
+                child: Text(
+                  itemLabel(item),
+                  style: (isSelected ? typography.textSmBold : typography.textSm).copyWith(
+                    color: isSelected ? colors.textBrand : colors.textPrimary,
+                  ),
                 ),
               ),
-              if (isSelected)
+              if (isSelected) ...[
+                const SizedBox(width: 8.0),
                 Icon(MeayarIcons.check, size: 16.0, color: colors.iconBrand),
+              ],
             ],
-          ),
+          )))),
         );
       }).toList(),
     );

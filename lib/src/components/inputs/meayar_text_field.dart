@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
 import 'meayar_form_field_wrapper.dart';
+import '../../core/localization/meayar_localizations.dart';
 
 /// Official MEAYAR Input / Text Field widget.
 /// Conforms to Syrian design guidelines:
@@ -8,6 +10,11 @@ import 'meayar_form_field_wrapper.dart';
 /// - Semantic helper and error texts
 /// - Direction-aware typing with [forceLtrContent] for phone numbers, IBANs, URLs, etc.
 /// - Leading and trailing icon slots
+///
+/// Left-to-right content ([forceLtrContent], or [keyboardType]
+/// [TextInputType.emailAddress]) also orders the icons left to right: in a
+/// right-to-left layout [leading] sits on the left beside the text and
+/// [trailing] on the right. Label, helper and error keep the app direction.
 class MeayarTextField extends StatefulWidget {
   const MeayarTextField({
     super.key,
@@ -124,6 +131,9 @@ class _MeayarTextFieldState extends State<MeayarTextField> {
 
     final effectiveRadius = widget.borderRadius ?? meayar.shapes.small;
 
+    final ltrContent = widget.forceLtrContent || widget.keyboardType == TextInputType.emailAddress;
+    final contentDirection = ltrContent ? TextDirection.ltr : Directionality.of(context);
+
     return MeayarFormFieldWrapper(
       label: widget.label,
       isMandatory: widget.isMandatory,
@@ -131,7 +141,8 @@ class _MeayarTextFieldState extends State<MeayarTextField> {
       errorMessage: widget.errorMessage,
       isError: widget.isError,
       enabled: widget.enabled,
-      child: AnimatedContainer(
+      labelledByChild: true,
+      child: MeayarTapTarget(border: 1.5, child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         decoration: BoxDecoration(
           color: widget.enabled ? colors.backgroundSubtle : colors.backgroundDisabled,
@@ -139,11 +150,12 @@ class _MeayarTextFieldState extends State<MeayarTextField> {
           border: Border.all(color: borderColor, width: borderWidth),
         ),
         child: Row(
+          textDirection: contentDirection,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             if (widget.leading != null) ...[
               Padding(
-                padding: const EdgeInsetsDirectional.only(start: 12.0),
+                padding: const EdgeInsetsDirectional.only(start: 12.0).resolve(contentDirection),
                 child: IconTheme(
                   data: IconThemeData(
                     color: widget.enabled ? colors.iconSecondary : colors.iconDisabled,
@@ -155,10 +167,12 @@ class _MeayarTextFieldState extends State<MeayarTextField> {
             ],
             Expanded(
               child: Directionality(
-                textDirection: widget.forceLtrContent
-                    ? TextDirection.ltr
-                    : Directionality.of(context),
-                child: TextFormField(
+                textDirection: contentDirection,
+                child: MergeSemantics(child: Semantics(
+                  label: widget.label == null || !widget.isMandatory
+                      ? widget.label
+                      : '${widget.label} (${MeayarLocalizations.of(context).requiredLabel})',
+                  child: TextFormField(
                   controller: widget.controller,
                   initialValue: widget.controller == null ? widget.initialValue : null,
                   focusNode: _effectiveFocusNode,
@@ -178,7 +192,9 @@ class _MeayarTextFieldState extends State<MeayarTextField> {
                   decoration: InputDecoration(
                     isDense: true,
                     hintText: widget.placeholder,
-                    hintStyle: typography.textSm.copyWith(color: colors.textDisabled),
+                    hintStyle: typography.textSm.copyWith(
+                      color: widget.enabled ? colors.textTertiary : colors.textDisabled,
+                    ),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 12.0),
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
@@ -189,12 +205,12 @@ class _MeayarTextFieldState extends State<MeayarTextField> {
                     fillColor: Colors.transparent,
                     filled: true,
                   ),
-                ),
+                ))),
               ),
             ),
             if (widget.trailing != null) ...[
               Padding(
-                padding: const EdgeInsetsDirectional.only(end: 12.0),
+                padding: const EdgeInsetsDirectional.only(end: 12.0).resolve(contentDirection),
                 child: IconTheme(
                   data: IconThemeData(
                     color: widget.enabled ? colors.iconSecondary : colors.iconDisabled,
@@ -206,7 +222,7 @@ class _MeayarTextFieldState extends State<MeayarTextField> {
             ],
           ],
         ),
-      ),
+      )),
     );
   }
 }
