@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'dart:math' as math;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/localization/meayar_localizations.dart';
 
 /// Official MEAYAR OTP / PIN verification input.
 /// Enforces LTR numeric layout so code digits flow left-to-right cleanly.
@@ -13,8 +15,9 @@ class MeayarOtpInput extends StatefulWidget {
     this.onCompleted,
     this.enabled = true,
     this.isError = false,
-    this.boxSize = 56.0,
+    this.boxSize,
     this.borderRadius,
+    this.semanticLabel,
   });
 
   final int length;
@@ -23,8 +26,12 @@ class MeayarOtpInput extends StatefulWidget {
   final ValueChanged<String>? onCompleted;
   final bool enabled;
   final bool isError;
-  final double boxSize;
+  /// Side of a square box. Null gives the official 48 x 56 box.
+  final double? boxSize;
   final BorderRadius? borderRadius;
+
+  /// Screen reader name of the field; defaults to "verification code".
+  final String? semanticLabel;
 
   @override
   State<MeayarOtpInput> createState() => _MeayarOtpInputState();
@@ -39,6 +46,8 @@ class _MeayarOtpInputState extends State<MeayarOtpInput> {
     super.initState();
     _controller = TextEditingController(text: widget.value);
     _focusNode = FocusNode();
+    // Moves the current-box border on focus changes.
+    _focusNode.addListener(() => setState(() {}));
   }
 
   @override
@@ -64,6 +73,13 @@ class _MeayarOtpInputState extends State<MeayarOtpInput> {
     final effectiveRadius = widget.borderRadius ?? meayar.shapes.medium;
 
     final currentVal = _controller.text;
+    final boxWidth = widget.boxSize ?? 48.0;
+    final digitStyle = typography.textXl.copyWith(fontWeight: FontWeight.w500);
+    // Grows with the user's text size.
+    final boxHeight = math.max(
+      widget.boxSize ?? 56.0,
+      MediaQuery.textScalerOf(context).scale(digitStyle.fontSize!) * digitStyle.height! + 8.0,
+    );
 
     return Directionality(
       textDirection: TextDirection.ltr,
@@ -75,14 +91,29 @@ class _MeayarOtpInputState extends State<MeayarOtpInput> {
             // Hidden native TextField capturing keystrokes
             Opacity(
               opacity: 0.0,
+              // Invisible, but still the field screen readers talk to.
+              alwaysIncludeSemantics: true,
               child: SizedBox(
-                height: widget.boxSize,
-                child: TextField(
+                height: boxHeight,
+                child: Semantics(
+                  label: widget.semanticLabel ?? MeayarLocalizations.of(context).verificationCodeLabel,
+                  child: TextField(
                   controller: _controller,
                   focusNode: _focusNode,
                   enabled: widget.enabled,
                   keyboardType: TextInputType.number,
+                  autofillHints: const [AutofillHints.oneTimeCode],
                   inputFormatters: [
+                    // Arabic-Indic and Persian keyboards type ASCII digits.
+                    TextInputFormatter.withFunction(
+                      (_, value) => value.copyWith(
+                        text: value.text.replaceAllMapped(
+                          RegExp('[٠-٩۰-۹]'),
+                          // Both blocks start on a multiple of 16.
+                          (m) => '${m[0]!.codeUnitAt(0) % 16}',
+                        ),
+                      ),
+                    ),
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(widget.length),
                   ],
@@ -93,13 +124,15 @@ class _MeayarOtpInputState extends State<MeayarOtpInput> {
                       widget.onCompleted?.call(val);
                     }
                   },
-                ),
+                )),
               ),
             ),
 
             // Visual OTP Boxes
-            Row(
+            // Boxes shrink together when the row is narrower than the code.
+            ExcludeSemantics(child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 8.0,
               children: List.generate(widget.length, (index) {
                 final isCurrent = _focusNode.hasFocus && index == currentVal.length;
                 final isFilled = index < currentVal.length;
@@ -122,27 +155,31 @@ class _MeayarOtpInputState extends State<MeayarOtpInput> {
                   borderWidth = 1.0;
                 }
 
-                return Container(
-                  width: widget.boxSize,
-                  height: widget.boxSize,
-                  margin: const EdgeInsets.symmetric(horizontal: 6.0),
-                  decoration: BoxDecoration(
-                    color: widget.enabled ? colors.backgroundSubtle : colors.backgroundDisabled,
-                    borderRadius: effectiveRadius,
-                    border: Border.all(color: borderColor, width: borderWidth),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    char,
-                    style: typography.headingXs.copyWith(
-                      color: widget.isError
-                          ? colors.textError
-                          : (widget.enabled ? colors.textPrimary : colors.textDisabled),
+                return Flexible(
+                  child: Container(
+                    width: boxWidth,
+                    height: boxHeight,
+                    decoration: BoxDecoration(
+                      color: widget.enabled ? colors.backgroundSubtle : colors.backgroundDisabled,
+                      borderRadius: effectiveRadius,
+                      border: Border.all(color: borderColor, width: borderWidth),
+                    ),
+                    alignment: Alignment.center,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        char,
+                        style: digitStyle.copyWith(
+                          color: widget.isError
+                              ? colors.textError
+                              : (widget.enabled ? colors.textPrimary : colors.textDisabled),
+                        ),
+                      ),
                     ),
                   ),
                 );
               }),
-            ),
+            )),
           ],
         ),
       ),

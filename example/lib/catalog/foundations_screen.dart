@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meayar_flutter/meayar.dart';
+import '../tr.dart';
 
 /// Official Syrian Visual Identity Design Foundations Screen.
 /// Displays raw color primitives, typography scale, and corner radiuses.
@@ -19,12 +20,12 @@ class FoundationsScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'أساسيات النظام (Foundations)',
+                context.tr('أساسيات النظام (Foundations)', 'Foundations'),
                 style: typography.headingMd.copyWith(color: colors.textPrimary),
               ),
               const SizedBox(height: 4.0),
               Text(
-                'القيم المستخرجة مباشرة من معيار: ألوان الهوية السورية، درجات الخطوط، والحواف المنحنية.',
+                context.tr('القيم المستخرجة مباشرة من معيار: ألوان الهوية السورية، درجات الخطوط، والحواف المنحنية.', 'Values taken directly from MEAYAR: Syrian identity colors, type scale and corner radii.'),
                 style: typography.textSm.copyWith(color: colors.textSecondary),
               ),
             ],
@@ -37,14 +38,14 @@ class FoundationsScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'الأخضر السوري (Syrian Green Primitives)',
+                  context.tr('الأخضر السوري (Syrian Green Primitives)', 'Syrian Green Primitives'),
                   style: typography.heading2xs.copyWith(color: colors.textPrimary),
                 ),
                 const SizedBox(height: 12.0),
-                Wrap(
+                const Wrap(
                   spacing: 10.0,
                   runSpacing: 10.0,
-                  children: const [
+                  children: [
                     _ColorSwatch(name: 'Brand 400', color: MeayarPrimitives.syrianGreen400, hex: '#094239', isDark: true),
                     _ColorSwatch(name: 'Green 500', color: MeayarPrimitives.syrianGreen500, hex: '#002623', isDark: true),
                     _ColorSwatch(name: 'Green 300', color: MeayarPrimitives.syrianGreen300, hex: '#427F77', isDark: true),
@@ -64,14 +65,14 @@ class FoundationsScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'الذهب السوري (Syrian Gold Primitives)',
+                  context.tr('الذهب السوري (Syrian Gold Primitives)', 'Syrian Gold Primitives'),
                   style: typography.heading2xs.copyWith(color: colors.textPrimary),
                 ),
                 const SizedBox(height: 12.0),
-                Wrap(
+                const Wrap(
                   spacing: 10.0,
                   runSpacing: 10.0,
-                  children: const [
+                  children: [
                     _ColorSwatch(name: 'Gold 800', color: MeayarPrimitives.syrianGold800, hex: '#4D4532', isDark: true),
                     _ColorSwatch(name: 'Gold 700', color: MeayarPrimitives.syrianGold700, hex: '#706649', isDark: true),
                     _ColorSwatch(name: 'Gold 500', color: MeayarPrimitives.syrianGold500, hex: '#B8A678', isDark: false),
@@ -91,7 +92,7 @@ class FoundationsScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'سلّم الخطوط (Qomra Arabic)',
+                  context.tr('سلّم الخطوط (Qomra Arabic)', 'Type scale (Qomra Arabic)'),
                   style: typography.heading2xs.copyWith(color: colors.textPrimary),
                 ),
                 const SizedBox(height: 12.0),
@@ -107,17 +108,17 @@ class FoundationsScreen extends StatelessWidget {
                 const SizedBox(height: 8.0),
                 Text('Heading 2XS (20sp / 24lh Medium)', style: typography.heading2xs.copyWith(color: colors.textPrimary)),
                 const SizedBox(height: 16.0),
-                Text('Text XL (20sp) — نص كبير للقراءة والعناوين الفرعية', style: typography.textXl.copyWith(color: colors.textSecondary)),
+                Text(context.tr('Text XL (20sp) — نص كبير للقراءة والعناوين الفرعية', 'Text XL (20sp) — large reading text and subheadings'), style: typography.textXl.copyWith(color: colors.textSecondary)),
                 const SizedBox(height: 6.0),
-                Text('Text LG (18sp) — نص مقروء ومريح للفقرات البارزة', style: typography.textLg.copyWith(color: colors.textSecondary)),
+                Text(context.tr('Text LG (18sp) — نص مقروء ومريح للفقرات البارزة', 'Text LG (18sp) — comfortable text for lead paragraphs'), style: typography.textLg.copyWith(color: colors.textSecondary)),
                 const SizedBox(height: 6.0),
-                Text('Text MD (16sp) — النص الأساسي الافتراضي لجميع الواجهات', style: typography.textMd.copyWith(color: colors.textSecondary)),
+                Text(context.tr('Text MD (16sp) — النص الأساسي الافتراضي لجميع الواجهات', 'Text MD (16sp) — default body text for all screens'), style: typography.textMd.copyWith(color: colors.textSecondary)),
                 const SizedBox(height: 6.0),
-                Text('Text SM (14sp) — النصوص المساعدة وحقول الإدخال والأزرار', style: typography.textSm.copyWith(color: colors.textSecondary)),
+                Text(context.tr('Text SM (14sp) — النصوص المساعدة وحقول الإدخال والأزرار', 'Text SM (14sp) — helper text, inputs and buttons'), style: typography.textSm.copyWith(color: colors.textSecondary)),
                 const SizedBox(height: 6.0),
-                Text('Text XS (12sp) — التسميات الإيضاحية والشارات والتواريخ', style: typography.textXs.copyWith(color: colors.textSecondary)),
+                Text(context.tr('Text XS (12sp) — التسميات الإيضاحية والشارات والتواريخ', 'Text XS (12sp) — captions, tags and dates'), style: typography.textXs.copyWith(color: colors.textSecondary)),
                 const SizedBox(height: 6.0),
-                Text('Text 2XS (10sp) — الملاحظات المصغرة والأرقام الدقيقة', style: typography.text2xs.copyWith(color: colors.textSecondary)),
+                Text(context.tr('Text 2XS (10sp) — الملاحظات المصغرة والأرقام الدقيقة', 'Text 2XS (10sp) — fine print and small numbers'), style: typography.text2xs.copyWith(color: colors.textSecondary)),
               ],
             ),
           ),

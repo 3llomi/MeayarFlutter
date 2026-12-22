@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'meayar_colors.dart';
 import 'meayar_shapes.dart';
 import 'meayar_typography.dart';
