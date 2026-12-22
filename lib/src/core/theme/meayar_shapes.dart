@@ -33,6 +33,29 @@ class MeayarShapes {
   RoundedRectangleBorder get xxLargeBorder => RoundedRectangleBorder(borderRadius: xxLarge);
   RoundedRectangleBorder get pillBorder => RoundedRectangleBorder(borderRadius: pill);
 
+  /// Returns a copy with the given tokens replaced.
+  MeayarShapes copyWith({
+    BorderRadius? none,
+    BorderRadius? extraSmall,
+    BorderRadius? small,
+    BorderRadius? medium,
+    BorderRadius? large,
+    BorderRadius? extraLarge,
+    BorderRadius? xxLarge,
+    BorderRadius? pill,
+  }) {
+    return MeayarShapes(
+      none: none ?? this.none,
+      extraSmall: extraSmall ?? this.extraSmall,
+      small: small ?? this.small,
+      medium: medium ?? this.medium,
+      large: large ?? this.large,
+      extraLarge: extraLarge ?? this.extraLarge,
+      xxLarge: xxLarge ?? this.xxLarge,
+      pill: pill ?? this.pill,
+    );
+  }
+
   MeayarShapes lerp(MeayarShapes? other, double t) {
     if (other == null) return this;
     return MeayarShapes(

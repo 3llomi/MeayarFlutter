@@ -131,10 +131,22 @@ class _MeayarSkeletonState extends State<MeayarSkeleton>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
-    )..repeat(reverse: true);
+    );
     _animation = Tween<double>(begin: 0.3, end: 0.85).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _controller
+        ..stop()
+        ..value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    }
   }
 
   @override
@@ -202,6 +214,7 @@ class MeayarBadge extends StatelessWidget {
       child: count != null
           ? Text(
               count! > 99 ? '99+' : '$count',
+              textDirection: TextDirection.ltr,
               style: typography.text2xsMedium.copyWith(color: textCol),
             )
           : const SizedBox.shrink(),

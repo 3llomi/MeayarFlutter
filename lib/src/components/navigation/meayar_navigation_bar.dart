@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 
 /// Item descriptor for [MeayarNavigationBar].
 class MeayarNavigationItem {
@@ -42,79 +43,89 @@ class MeayarNavigationBar extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 64.0,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: List.generate(items.length, (index) {
-                final item = items[index];
-                final isSelected = selectedIndex == index;
-                final itemColor = isSelected ? colors.textBrand : colors.textTertiary;
+        // Labels are capped at 1.3 like Material's NavigationBar; the bar grows.
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.3,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 64.0),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: List.generate(items.length, (index) {
+                  final item = items[index];
+                  final isSelected = selectedIndex == index;
+                  final itemColor = isSelected ? colors.textBrand : colors.textTertiary;
 
-                return Expanded(
-                  child: InkWell(
-                    onTap: () => onItemSelected(index),
-                    borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Stack(
-                            clipBehavior: Clip.none,
-                            alignment: Alignment.center,
-                            children: [
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 4.0),
-                                decoration: BoxDecoration(
-                                  color: isSelected ? colors.backgroundBrandSubtle : Colors.transparent,
-                                  borderRadius: const BorderRadius.all(Radius.circular(12.0)),
-                                ),
-                                child: Icon(
-                                  isSelected ? (item.selectedIcon ?? item.icon) : item.icon,
-                                  size: 22.0,
-                                  color: itemColor,
-                                ),
-                              ),
-                              if (item.badgeCount != null && item.badgeCount! > 0)
-                                PositionedDirectional(
-                                  top: -2.0,
-                                  end: -2.0,
-                                  child: Container(
-                                    width: 16.0,
-                                    height: 16.0,
-                                    decoration: BoxDecoration(
-                                      color: colors.backgroundError,
-                                      borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: Text(
-                                      item.badgeCount! > 99 ? '99+' : '${item.badgeCount}',
-                                      style: typography.text2xs.copyWith(color: colors.textInverse),
-                                    ),
+                  return Expanded(
+                    child: Semantics(button: true, selected: isSelected, child: MeayarFocusRing(borderRadius: const BorderRadius.all(Radius.circular(8.0)), child: InkWell(
+                      onTap: () => onItemSelected(index),
+                      borderRadius: const BorderRadius.all(Radius.circular(8.0)),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4.0),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Stack(
+                              clipBehavior: Clip.none,
+                              alignment: Alignment.center,
+                              children: [
+                                AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 4.0),
+                                  decoration: BoxDecoration(
+                                    color: isSelected ? colors.backgroundBrandSubtle : Colors.transparent,
+                                    borderRadius: const BorderRadius.all(Radius.circular(12.0)),
+                                  ),
+                                  child: Icon(
+                                    isSelected ? (item.selectedIcon ?? item.icon) : item.icon,
+                                    size: 22.0,
+                                    color: itemColor,
                                   ),
                                 ),
-                            ],
-                          ),
-                          const SizedBox(height: 2.0),
-                          Text(
-                            item.title,
-                            style: (isSelected ? typography.textXsMedium : typography.textXs)
-                                .copyWith(color: itemColor),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
+                                if (item.badgeCount != null && item.badgeCount! > 0)
+                                  PositionedDirectional(
+                                    top: -2.0,
+                                    end: -2.0,
+                                    child: Container(
+                                      constraints: const BoxConstraints(minWidth: 16.0, minHeight: 16.0),
+                                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                      decoration: BoxDecoration(
+                                        color: colors.backgroundError,
+                                        borderRadius: const BorderRadius.all(Radius.circular(999.0)),
+                                      ),
+                                      child: Center(
+                                        widthFactor: 1.0,
+                                        heightFactor: 1.0,
+                                        child: Text(
+                                          item.badgeCount! > 99 ? '99+' : '${item.badgeCount}',
+                                           textDirection: TextDirection.ltr,
+                                          style: typography.text2xs.copyWith(color: colors.textInverse),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 2.0),
+                            Text(
+                              item.title,
+                              style: (isSelected ? typography.textXsMedium : typography.textXs)
+                                  .copyWith(color: itemColor),
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ),
-                );
-              }),
+                    ))),
+                  );
+                }),
+              ),
             ),
-          ),
+            ),
         ),
       ),
     );

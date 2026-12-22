@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/theme/meayar_colors.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
+import '../../core/localization/meayar_localizations.dart';
 
 /// Official MEAYAR Star Rating component.
 class MeayarRating extends StatelessWidget {
@@ -29,10 +32,10 @@ class MeayarRating extends StatelessWidget {
     final meayar = context.meayar;
     final colors = meayar.colors;
 
-    final resolvedActive = activeColor ?? MeayarPrimitives.syrianGold500;
+    final resolvedActive = activeColor ?? MeayarPrimitives.yellow400;
     final resolvedInactive = inactiveColor ?? colors.borderDefault;
 
-    return Row(
+    final stars = Row(
       mainAxisSize: MainAxisSize.min,
       children: List.generate(maxRating, (index) {
         final starIndex = index + 1;
@@ -56,15 +59,33 @@ class MeayarRating extends StatelessWidget {
         );
 
         if (onRatingChanged != null) {
-          return InkWell(
-            onTap: () => onRatingChanged!(starIndex.toDouble()),
-            customBorder: const CircleBorder(),
-            child: star,
+          return Semantics(
+            button: true,
+            selected: rating.round() == starIndex,
+            label: MeayarLocalizations.of(context).starsLabel(starIndex),
+            child: MeayarTapTarget(
+              child: MeayarFocusRing(
+                borderRadius: BorderRadius.circular(starSize),
+                child: InkWell(
+                  onTap: () => onRatingChanged!(starIndex.toDouble()),
+                  customBorder: const CircleBorder(),
+                  child: ExcludeSemantics(child: star),
+                ),
+              ),
+            ),
           );
         }
 
         return star;
       }),
+    );
+
+    if (onRatingChanged != null) return stars;
+    final value = rating % 1 == 0 ? rating.toInt() : rating;
+    return Semantics(
+      label: MeayarLocalizations.of(context).ratingLabel,
+      value: '$value / $maxRating',
+      child: ExcludeSemantics(child: stars),
     );
   }
 }
