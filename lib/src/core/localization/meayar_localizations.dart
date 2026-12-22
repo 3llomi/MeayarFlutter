@@ -64,6 +64,7 @@ class MeayarLocalizations {
     this.onlineLabel = 'متصل',
     this.busyLabel = 'مشغول',
     this.offlineLabel = 'غير متصل',
+    this.languageLabel = 'اللغة',
   });
 
   final Locale locale;
@@ -157,6 +158,9 @@ class MeayarLocalizations {
   final String onlineLabel;
   final String busyLabel;
   final String offlineLabel;
+
+  /// Screen reader name of the language switcher and its menu.
+  final String languageLabel;
 
   String pageLabel(int page) => pageLabelTemplate.replaceFirst('{n}', '$page');
   String starsLabel(int count) => starsLabelTemplate.replaceFirst('{n}', '$count');
@@ -254,6 +258,7 @@ class MeayarLocalizations {
     onlineLabel: 'Online',
     busyLabel: 'Busy',
     offlineLabel: 'Offline',
+    languageLabel: 'Language',
   );
 
   /// Returns a copy with the given strings replaced, e.g. in a custom delegate.
@@ -317,6 +322,7 @@ class MeayarLocalizations {
     String? onlineLabel,
     String? busyLabel,
     String? offlineLabel,
+    String? languageLabel,
   }) {
     return MeayarLocalizations(
       locale: locale ?? this.locale,
@@ -378,6 +384,7 @@ class MeayarLocalizations {
       onlineLabel: onlineLabel ?? this.onlineLabel,
       busyLabel: busyLabel ?? this.busyLabel,
       offlineLabel: offlineLabel ?? this.offlineLabel,
+      languageLabel: languageLabel ?? this.languageLabel,
     );
   }
 

@@ -14,6 +14,7 @@ class MeayarCheckbox extends StatelessWidget {
     this.label,
     this.description,
     this.semanticLabel,
+    this.isError = false,
   });
 
   final bool value;
@@ -24,6 +25,9 @@ class MeayarCheckbox extends StatelessWidget {
 
   /// Screen reader name, for a control without a [label].
   final String? semanticLabel;
+
+  /// Draws the control's border in the error colour.
+  final bool isError;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +51,9 @@ class MeayarCheckbox extends StatelessWidget {
         border: Border.all(
           color: !enabled
               ? colors.borderSubtle
-              : value
+              : isError
+                  ? colors.borderError
+                  : value
                   ? colors.borderBrand
                   : colors.borderStrong,
           width: 1.5,
@@ -153,6 +159,7 @@ class MeayarRadio<T> extends StatelessWidget {
     this.label,
     this.description,
     this.semanticLabel,
+    this.isError = false,
   });
 
   final T value;
@@ -164,6 +171,9 @@ class MeayarRadio<T> extends StatelessWidget {
 
   /// Screen reader name, for a control without a [label].
   final String? semanticLabel;
+
+  /// Draws the control's border in the error colour.
+  final bool isError;
 
   bool get isSelected => value == groupValue;
 
@@ -185,7 +195,9 @@ class MeayarRadio<T> extends StatelessWidget {
         border: Border.all(
           color: !enabled
               ? colors.borderSubtle
-              : isSelected
+              : isError
+                  ? colors.borderError
+                  : isSelected
                   ? colors.borderBrand
                   : colors.borderStrong,
           width: 1.5,

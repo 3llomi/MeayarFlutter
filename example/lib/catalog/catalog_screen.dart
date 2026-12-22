@@ -39,6 +39,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
   bool _checkboxState2 = false;
   int _selectedRadio = 0;
   bool _switchState1 = true;
+  Set<String> _contactChannels = {'sms'};
+  String _idType = 'national';
+  String _language = 'ar';
 
   // Select Dropdown State
   final List<String> _governorates = [
@@ -821,6 +824,48 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   onChanged: (v) => setState(() => _switchState1 = v),
                   label: 'التحقق بخطوتين (2FA)',
                   description: 'طلب رمز OTP إضافي عند تسجيل الدخول',
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24.0),
+
+          // 11b. Groups, Link and Language Switcher
+          MeayarCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 16.0,
+              children: [
+                Text(
+                  'المجموعات والروابط واللغة (Groups, Link, Language)',
+                  style: typography.heading2xs.copyWith(color: colors.textPrimary),
+                ),
+                MeayarCheckboxGroup<String>(
+                  label: 'طرق التواصل المفضّلة',
+                  orientation: Axis.horizontal,
+                  choices: const [
+                    MeayarChoice(value: 'sms', label: 'رسالة نصية'),
+                    MeayarChoice(value: 'email', label: 'بريد إلكتروني'),
+                    MeayarChoice(value: 'call', label: 'اتصال'),
+                  ],
+                  values: _contactChannels,
+                  onChanged: (v) => setState(() => _contactChannels = v),
+                ),
+                MeayarRadioGroup<String>(
+                  label: 'نوع الهوية',
+                  choices: const [
+                    MeayarChoice(value: 'national', label: 'هوية وطنية', description: 'للمواطنين.'),
+                    MeayarChoice(value: 'residence', label: 'إقامة', description: 'للمقيمين.'),
+                    MeayarChoice(value: 'passport', label: 'جواز سفر', enabled: false),
+                  ],
+                  groupValue: _idType,
+                  onChanged: (v) => setState(() => _idType = v),
+                ),
+                MeayarLink(label: 'سياسة الخصوصية', onPressed: () {}),
+                MeayarLink(label: 'البوابة الرسمية', external: true, onPressed: () {}),
+                MeayarLanguageSwitcher(
+                  value: _language,
+                  onChanged: (v) => setState(() => _language = v),
                 ),
               ],
             ),
