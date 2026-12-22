@@ -123,22 +123,29 @@ class MeayarSnackbarWidget extends StatelessWidget {
               ),
               const SizedBox(width: 12.0),
             ],
+            // The action stays beside the message; it drops below only when both
+            // do not fit on one line.
             Expanded(
-              child: Text(
-                message,
-                style: typography.textSmMedium.copyWith(color: fg),
+              child: OverflowBar(
+                alignment: MainAxisAlignment.spaceBetween,
+                spacing: 12.0,
+                overflowSpacing: 4.0,
+                children: [
+                  Text(
+                    message,
+                    style: typography.textSmMedium.copyWith(color: fg),
+                  ),
+                  if (actionLabel != null)
+                    GestureDetector(
+                      onTap: onActionClick,
+                      child: Text(
+                        actionLabel!,
+                        style: typography.textSmBold.copyWith(color: actionColor),
+                      ),
+                    ),
+                ],
               ),
             ),
-            if (actionLabel != null) ...[
-              const SizedBox(width: 12.0),
-              GestureDetector(
-                onTap: onActionClick,
-                child: Text(
-                  actionLabel!,
-                  style: typography.textSmBold.copyWith(color: actionColor),
-                ),
-              ),
-            ],
             if (onDismissClick != null) ...[
               const SizedBox(width: 8.0),
               GestureDetector(

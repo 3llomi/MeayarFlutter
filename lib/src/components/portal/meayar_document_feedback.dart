@@ -142,14 +142,15 @@ class _MeayarPageFeedbackState extends State<MeayarPageFeedback> {
                 ],
               ),
             )
-          : Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          : Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8.0,
+              runSpacing: 8.0,
               children: [
-                Flexible(
-                  child: Text(
-                    widget.question ?? loc.feedbackQuestion,
-                    style: typography.textSmMedium.copyWith(color: colors.textPrimary),
-                  ),
+                Text(
+                  widget.question ?? loc.feedbackQuestion,
+                  style: typography.textSmMedium.copyWith(color: colors.textPrimary),
                 ),
                 Row(
                   mainAxisSize: MainAxisSize.min,

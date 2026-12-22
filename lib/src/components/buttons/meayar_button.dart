@@ -196,6 +196,7 @@ class MeayarButton extends StatelessWidget {
     final Widget content;
     if (loading) {
       content = Center(
+        heightFactor: 1.0,
         child: SizedBox(
           width: specs.iconSize,
           height: specs.iconSize,
@@ -224,11 +225,14 @@ class MeayarButton extends StatelessWidget {
               child: DefaultTextStyle(style: textStyle.copyWith(color: fg), child: child!),
             )
           else if (text != null)
-            Text(
-              text!,
-              style: textStyle.copyWith(color: fg),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            Flexible(
+              child: Text(
+                text!,
+                style: textStyle.copyWith(color: fg),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           if (trailing != null) ...[
             SizedBox(width: specs.iconGap),
@@ -251,8 +255,10 @@ class MeayarButton extends StatelessWidget {
         splashColor: fg.withValues(alpha: 0.12),
         highlightColor: fg.withValues(alpha: 0.08),
         child: Container(
-          height: specs.height,
-          padding: padding ?? EdgeInsets.symmetric(horizontal: specs.horizontalPadding),
+          // A custom child may expand to fill (Center), so it keeps the fixed height.
+          height: child != null && !loading ? specs.height : null,
+          constraints: BoxConstraints(minHeight: specs.height),
+          padding: padding ?? EdgeInsets.symmetric(horizontal: specs.horizontalPadding, vertical: 2.0),
           child: content,
         ),
       ),

@@ -218,9 +218,11 @@ class MeayarDrawerContent extends StatelessWidget {
                           child: Icon(MeayarIcons.logOut, size: 18.0, color: colors.textError),
                         ),
                         const SizedBox(width: 8.0),
-                        Text(
-                          effectiveLogout,
-                          style: typography.textSmMedium.copyWith(color: colors.textError),
+                        Flexible(
+                          child: Text(
+                            effectiveLogout,
+                            style: typography.textSmMedium.copyWith(color: colors.textError),
+                          ),
                         ),
                       ],
                     ),

@@ -67,32 +67,38 @@ class MeayarTopAppBar extends StatelessWidget implements PreferredSizeWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          height: 56.0,
+          // The 1 px border is part of the 56 px preferred height.
+          height: showBottomBorder ? 55.0 : 56.0,
           child: Row(
             children: [
               ?effectiveLeading,
               const SizedBox(width: 4.0),
               Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: centerTitle ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: typography.textMdBold.copyWith(color: colors.textPrimary),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 2.0),
+                // Capped like Material's AppBar: the bar has a fixed height.
+                // With a subtitle the two lines only fit up to 1.3.
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: subtitle == null ? 1.34 : 1.3,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: centerTitle ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        subtitle!,
-                        style: typography.text2xs.copyWith(color: colors.textSecondary),
+                        title,
+                        style: typography.textMdBold.copyWith(color: colors.textPrimary),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: 2.0),
+                        Text(
+                          subtitle!,
+                          style: typography.text2xs.copyWith(color: colors.textSecondary),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
               if (actions != null) ...actions!,

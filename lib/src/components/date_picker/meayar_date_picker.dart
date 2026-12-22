@@ -116,6 +116,7 @@ class MeayarDatePicker extends StatelessWidget {
               title: effectiveDialogTitle,
               confirmText: effectiveConfirm,
               cancelText: effectiveCancel,
+              pinActions: true,
               onConfirm: () {
                 Navigator.of(dialogContext).pop();
                 onDateSelected(tempDate);
@@ -175,7 +176,7 @@ class MeayarDatePicker extends StatelessWidget {
         onTap: enabled ? () => _showCalendarDialog(context, effectiveLocale) : null,
         borderRadius: meayar.shapes.small,
         child: Container(
-          height: 44.0,
+          constraints: const BoxConstraints(minHeight: 44.0),
           padding: const EdgeInsets.symmetric(horizontal: 12.0),
           decoration: BoxDecoration(
             color: enabled ? colors.backgroundSubtle : colors.backgroundDisabled,

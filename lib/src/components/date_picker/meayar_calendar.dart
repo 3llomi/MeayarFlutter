@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart' hide TextDirection;
@@ -324,66 +325,64 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
                 color: _viewMode == _CalendarViewMode.days ? colors.iconPrimary : Colors.transparent,
               ),
 
-              // Month & Year clickable dropdown selectors (takes center space)
+              // Month & Year clickable dropdown selectors (takes center space).
+              // The year drops to a second line when a long month name needs the room.
               Expanded(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 4.0,
                   children: [
                     // Month Picker Pill
-                    Flexible(
-                      child: Material(
-                        color: _viewMode == _CalendarViewMode.months
-                            ? colors.backgroundBrandSubtle
-                            : Colors.transparent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8.0),
-                        ),
-                        child: InkWell(
-                          onTap: () {
-                            setState(() {
-                              _viewMode = _viewMode == _CalendarViewMode.months
-                                  ? _CalendarViewMode.days
-                                  : _CalendarViewMode.months;
-                            });
-                          },
-                          borderRadius: BorderRadius.circular(8.0),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 5.0),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    _getMonthName(_displayMonth, effectiveLocale),
-                                    style: typography.textSmBold.copyWith(
-                                      color: _viewMode == _CalendarViewMode.months
-                                          ? colors.textBrand
-                                          : colors.textPrimary,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                const SizedBox(width: 3.0),
-                                RotatedBox(
-                                  quarterTurns: _viewMode == _CalendarViewMode.months ? 2 : 0,
-                                  child: Icon(
-                                    MeayarIcons.chevronDown,
-                                    size: 14.0,
+                    Material(
+                      color: _viewMode == _CalendarViewMode.months
+                          ? colors.backgroundBrandSubtle
+                          : Colors.transparent,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                      child: InkWell(
+                        onTap: () {
+                          setState(() {
+                            _viewMode = _viewMode == _CalendarViewMode.months
+                                ? _CalendarViewMode.days
+                                : _CalendarViewMode.months;
+                          });
+                        },
+                        borderRadius: BorderRadius.circular(8.0),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 5.0),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  _getMonthName(_displayMonth, effectiveLocale),
+                                  style: typography.textSmBold.copyWith(
                                     color: _viewMode == _CalendarViewMode.months
-                                        ? colors.iconBrand
-                                        : colors.iconSecondary,
+                                        ? colors.textBrand
+                                        : colors.textPrimary,
                                   ),
+                                  // Never cut: the two Rabi' and Jumada months differ only at the end.
+                                  textAlign: TextAlign.center,
                                 ),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(width: 3.0),
+                              RotatedBox(
+                                quarterTurns: _viewMode == _CalendarViewMode.months ? 2 : 0,
+                                child: Icon(
+                                  MeayarIcons.chevronDown,
+                                  size: 14.0,
+                                  color: _viewMode == _CalendarViewMode.months
+                                      ? colors.iconBrand
+                                      : colors.iconSecondary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     ),
-
-                    const SizedBox(width: 4.0),
 
                     // Year Picker Pill
                     Material(
@@ -407,12 +406,17 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                widget.numberingSystem.format('$_displayYear'),
-                                style: typography.textSmBold.copyWith(
-                                  color: _viewMode == _CalendarViewMode.years
-                                      ? colors.textBrand
-                                      : colors.textPrimary,
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    widget.numberingSystem.format('$_displayYear'),
+                                    style: typography.textSmBold.copyWith(
+                                      color: _viewMode == _CalendarViewMode.years
+                                          ? colors.textBrand
+                                          : colors.textPrimary,
+                                    ),
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 3.0),
@@ -482,6 +486,8 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
     final totalCells = offset + daysInMonth;
     final numWeeks = (totalCells / 7.0).ceil();
     final weekdayLabels = _getWeekdayLabels(context, effectiveLocale, firstDayOfWeek);
+    // Day rows grow with the text; the day number shrinks only if the column is too narrow.
+    final dayHeight = math.max(38.0, MediaQuery.textScalerOf(context).scale(14.0) * 20.0 / 14.0 + 4.0);
 
     return Column(
       children: [
@@ -508,7 +514,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
               children: List.generate(7, (dayCol) {
                 final cellIndex = weekIndex * 7 + dayCol;
                 if (cellIndex < offset || cellIndex >= totalCells) {
-                  return const Expanded(child: SizedBox(height: 38.0));
+                  return Expanded(child: SizedBox(height: dayHeight));
                 }
 
                 final day = cellIndex - offset + 1;
@@ -527,7 +533,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
 
                 return Expanded(
                   child: SizedBox(
-                    height: 38.0,
+                    height: dayHeight,
                     child: InkWell(
                       onTap: () {
                         DateTime selected;
@@ -545,11 +551,14 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
                           color: isSelected ? colors.backgroundBrand : Colors.transparent,
                         ),
                         alignment: Alignment.center,
-                        child: Text(
-                          widget.numberingSystem.format('$day'),
-                          style: typography.textSmMedium.copyWith(
-                            color: isSelected ? colors.textInverse : colors.textPrimary,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            widget.numberingSystem.format('$day'),
+                            style: typography.textSmMedium.copyWith(
+                              color: isSelected ? colors.textInverse : colors.textPrimary,
+                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+                            ),
                           ),
                         ),
                       ),
@@ -611,50 +620,76 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
     final colors = meayar.colors;
     final typography = meayar.typography;
 
-    return SizedBox(
-      height: 250.0,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: List.generate(4, (rowIndex) {
-          return Row(
-            children: List.generate(3, (colIndex) {
-              final month = rowIndex * 3 + colIndex + 1;
-              final isSelected = _displayMonth == month;
+    // The longest single word of any month name decides 3, 2 or 1 columns.
+    var longestWord = 0.0;
+    for (var month = 1; month <= 12; month++) {
+      final painter = TextPainter(
+        // What Text() inherits (letter spacing) counts towards the width.
+        text: TextSpan(
+          text: _getMonthName(month, effectiveLocale),
+          style: DefaultTextStyle.of(context).style.merge(typography.textSmBold),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      longestWord = math.max(longestWord, painter.minIntrinsicWidth);
+      painter.dispose();
+    }
 
-              return Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
-                  child: InkWell(
-                    onTap: () => _selectMonth(month),
-                    borderRadius: BorderRadius.circular(8.0),
-                    child: Container(
-                      height: 48.0,
-                      decoration: BoxDecoration(
-                        color: isSelected ? colors.backgroundBrand : colors.backgroundSubtle,
-                        borderRadius: BorderRadius.circular(8.0),
-                        border: Border.all(
-                          color: isSelected ? colors.borderBrand : colors.borderSubtle,
-                          width: 1.0,
+    return LayoutBuilder(builder: (context, constraints) {
+      // 14 = cell margin, padding and border.
+      final columns = constraints.maxWidth / 3 - 14.0 >= longestWord
+          ? 3
+          : constraints.maxWidth / 2 - 14.0 >= longestWord
+              ? 2
+              : 1;
+
+      return ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 250.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: List.generate(12 ~/ columns, (rowIndex) {
+            return Row(
+              children: List.generate(columns, (colIndex) {
+                final month = rowIndex * columns + colIndex + 1;
+                final isSelected = _displayMonth == month;
+
+                return Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
+                    child: InkWell(
+                      onTap: () => _selectMonth(month),
+                      borderRadius: BorderRadius.circular(8.0),
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 48.0),
+                        padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 2.0),
+                        decoration: BoxDecoration(
+                          color: isSelected ? colors.backgroundBrand : colors.backgroundSubtle,
+                          borderRadius: BorderRadius.circular(8.0),
+                          border: Border.all(
+                            color: isSelected ? colors.borderBrand : colors.borderSubtle,
+                            width: 1.0,
+                          ),
                         ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        _getMonthName(month, effectiveLocale),
-                        style: (isSelected ? typography.textSmBold : typography.textSm).copyWith(
-                          color: isSelected ? colors.textInverse : colors.textPrimary,
+                        alignment: Alignment.center,
+                        child: Text(
+                          _getMonthName(month, effectiveLocale),
+                          style: (isSelected ? typography.textSmBold : typography.textSm).copyWith(
+                            color: isSelected ? colors.textInverse : colors.textPrimary,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ),
-                ),
-              );
-            }),
-          );
-        }),
-      ),
-    );
+                );
+              }),
+            );
+          }),
+        ),
+      );
+    });
   }
 
   Widget _buildYearsGrid(BuildContext context) {

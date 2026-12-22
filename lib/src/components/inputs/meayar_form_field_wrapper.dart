@@ -36,11 +36,14 @@ class MeayarFormFieldWrapper extends StatelessWidget {
         if (label != null) ...[
           Row(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                label!,
-                style: typography.textSmMedium.copyWith(
-                  color: enabled ? colors.textPrimary : colors.textDisabled,
+              Flexible(
+                child: Text(
+                  label!,
+                  style: typography.textSmMedium.copyWith(
+                    color: enabled ? colors.textPrimary : colors.textDisabled,
+                  ),
                 ),
               ),
               if (isMandatory) ...[

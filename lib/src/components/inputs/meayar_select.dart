@@ -66,7 +66,7 @@ class MeayarSelect<T> extends StatelessWidget {
             onTap: enabled ? () => _showSelection(triggerContext) : null,
             borderRadius: effectiveRadius,
             child: Container(
-              height: 44.0,
+              constraints: const BoxConstraints(minHeight: 44.0),
               padding: const EdgeInsets.symmetric(horizontal: 12.0),
               decoration: BoxDecoration(
                 color: enabled ? colors.backgroundSubtle : colors.backgroundDisabled,
@@ -147,18 +147,22 @@ class MeayarSelect<T> extends StatelessWidget {
         return PopupMenuItem<T>(
           value: item,
           height: 44.0,
-          padding: const EdgeInsets.symmetric(horizontal: 14.0),
+          padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                itemLabel(item),
-                style: (isSelected ? typography.textSmBold : typography.textSm).copyWith(
-                  color: isSelected ? colors.textBrand : colors.textPrimary,
+              // Long options wrap, like the web Select.
+              Expanded(
+                child: Text(
+                  itemLabel(item),
+                  style: (isSelected ? typography.textSmBold : typography.textSm).copyWith(
+                    color: isSelected ? colors.textBrand : colors.textPrimary,
+                  ),
                 ),
               ),
-              if (isSelected)
+              if (isSelected) ...[
+                const SizedBox(width: 8.0),
                 Icon(MeayarIcons.check, size: 16.0, color: colors.iconBrand),
+              ],
             ],
           ),
         );

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/theme/meayar_theme.dart';
@@ -34,6 +35,9 @@ class MeayarStepper extends StatelessWidget {
     final colors = meayar.colors;
     final typography = meayar.typography;
 
+    // The circle grows with the number inside it.
+    final circle = math.max(28.0, MediaQuery.textScalerOf(context).scale(12.0) * 1.5 + 4.0);
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: List.generate(steps.length, (index) {
@@ -65,8 +69,8 @@ class MeayarStepper extends StatelessWidget {
                     ),
                   ),
                   Container(
-                    width: 28.0,
-                    height: 28.0,
+                    width: circle,
+                    height: circle,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: circleColor,

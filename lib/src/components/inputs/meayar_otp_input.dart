@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/theme/meayar_theme.dart';
@@ -13,7 +14,7 @@ class MeayarOtpInput extends StatefulWidget {
     this.onCompleted,
     this.enabled = true,
     this.isError = false,
-    this.boxSize = 56.0,
+    this.boxSize,
     this.borderRadius,
   });
 
@@ -23,7 +24,8 @@ class MeayarOtpInput extends StatefulWidget {
   final ValueChanged<String>? onCompleted;
   final bool enabled;
   final bool isError;
-  final double boxSize;
+  /// Side of a square box. Null gives the official 48 x 56 box.
+  final double? boxSize;
   final BorderRadius? borderRadius;
 
   @override
@@ -64,6 +66,13 @@ class _MeayarOtpInputState extends State<MeayarOtpInput> {
     final effectiveRadius = widget.borderRadius ?? meayar.shapes.medium;
 
     final currentVal = _controller.text;
+    final boxWidth = widget.boxSize ?? 48.0;
+    final digitStyle = typography.textXl.copyWith(fontWeight: FontWeight.w500);
+    // Grows with the user's text size.
+    final boxHeight = math.max(
+      widget.boxSize ?? 56.0,
+      MediaQuery.textScalerOf(context).scale(digitStyle.fontSize!) * digitStyle.height! + 8.0,
+    );
 
     return Directionality(
       textDirection: TextDirection.ltr,
@@ -76,7 +85,7 @@ class _MeayarOtpInputState extends State<MeayarOtpInput> {
             Opacity(
               opacity: 0.0,
               child: SizedBox(
-                height: widget.boxSize,
+                height: boxHeight,
                 child: TextField(
                   controller: _controller,
                   focusNode: _focusNode,
@@ -108,8 +117,10 @@ class _MeayarOtpInputState extends State<MeayarOtpInput> {
             ),
 
             // Visual OTP Boxes
+            // Boxes shrink together when the row is narrower than the code.
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 8.0,
               children: List.generate(widget.length, (index) {
                 final isCurrent = _focusNode.hasFocus && index == currentVal.length;
                 final isFilled = index < currentVal.length;
@@ -132,22 +143,26 @@ class _MeayarOtpInputState extends State<MeayarOtpInput> {
                   borderWidth = 1.0;
                 }
 
-                return Container(
-                  width: widget.boxSize,
-                  height: widget.boxSize,
-                  margin: const EdgeInsets.symmetric(horizontal: 6.0),
-                  decoration: BoxDecoration(
-                    color: widget.enabled ? colors.backgroundSubtle : colors.backgroundDisabled,
-                    borderRadius: effectiveRadius,
-                    border: Border.all(color: borderColor, width: borderWidth),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    char,
-                    style: typography.headingXs.copyWith(
-                      color: widget.isError
-                          ? colors.textError
-                          : (widget.enabled ? colors.textPrimary : colors.textDisabled),
+                return Flexible(
+                  child: Container(
+                    width: boxWidth,
+                    height: boxHeight,
+                    decoration: BoxDecoration(
+                      color: widget.enabled ? colors.backgroundSubtle : colors.backgroundDisabled,
+                      borderRadius: effectiveRadius,
+                      border: Border.all(color: borderColor, width: borderWidth),
+                    ),
+                    alignment: Alignment.center,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        char,
+                        style: digitStyle.copyWith(
+                          color: widget.isError
+                              ? colors.textError
+                              : (widget.enabled ? colors.textPrimary : colors.textDisabled),
+                        ),
+                      ),
                     ),
                   ),
                 );

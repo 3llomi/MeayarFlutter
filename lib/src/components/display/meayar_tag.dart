@@ -136,7 +136,7 @@ class MeayarTag extends StatelessWidget {
     }
 
     Widget content = Container(
-      height: height,
+      constraints: BoxConstraints(minHeight: height),
       padding: padding,
       decoration: BoxDecoration(
         color: finalBg,
@@ -154,9 +154,13 @@ class MeayarTag extends StatelessWidget {
             ),
             const SizedBox(width: 4.0),
           ],
-          Text(
-            text,
-            style: textStyle.copyWith(color: finalFg),
+          Flexible(
+            child: Text(
+              text,
+              style: textStyle.copyWith(color: finalFg),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           if (trailing != null) ...[
             const SizedBox(width: 4.0),
