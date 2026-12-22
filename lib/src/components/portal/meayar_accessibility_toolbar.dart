@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
+import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
 
 /// Official MEAYAR Accessibility Toolbar.
@@ -12,6 +13,11 @@ class MeayarAccessibilityToolbar extends StatelessWidget {
     required this.onFontScaleIncrease,
     required this.isHighContrast,
     required this.onToggleHighContrast,
+    this.label,
+    this.decreaseTooltip,
+    this.resetTooltip,
+    this.increaseTooltip,
+    this.highContrastLabel,
   });
 
   final VoidCallback onFontScaleDecrease;
@@ -20,11 +26,19 @@ class MeayarAccessibilityToolbar extends StatelessWidget {
   final bool isHighContrast;
   final ValueChanged<bool> onToggleHighContrast;
 
+  /// Texts left null come from [MeayarLocalizations].
+  final String? label;
+  final String? decreaseTooltip;
+  final String? resetTooltip;
+  final String? increaseTooltip;
+  final String? highContrastLabel;
+
   @override
   Widget build(BuildContext context) {
     final meayar = context.meayar;
     final colors = meayar.colors;
     final typography = meayar.typography;
+    final loc = MeayarLocalizations.of(context);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 6.0),
@@ -45,7 +59,7 @@ class MeayarAccessibilityToolbar extends StatelessWidget {
                 Icon(MeayarIcons.user, size: 16.0, color: colors.iconSecondary),
                 const SizedBox(width: 6.0),
                 Text(
-                  'إمكانية الوصول:',
+                  label ?? loc.a11yToolbarLabel,
                   style: typography.textXsMedium.copyWith(color: colors.textSecondary),
                 ),
               ],
@@ -57,21 +71,21 @@ class MeayarAccessibilityToolbar extends StatelessWidget {
                 // Font Size Controls
                 _ToolbarButton(
                   label: 'A-',
-                  tooltip: 'تصغير الخط',
+                  tooltip: decreaseTooltip ?? loc.a11yDecreaseFont,
                   onTap: onFontScaleDecrease,
                   textStyle: typography.textXsMedium.copyWith(color: colors.textPrimary),
                 ),
                 const SizedBox(width: 4.0),
                 _ToolbarButton(
                   label: 'A',
-                  tooltip: 'الخط الافتراضي',
+                  tooltip: resetTooltip ?? loc.a11yDefaultFont,
                   onTap: onFontScaleReset,
                   textStyle: typography.textSmBold.copyWith(color: colors.textPrimary),
                 ),
                 const SizedBox(width: 4.0),
                 _ToolbarButton(
                   label: 'A+',
-                  tooltip: 'تكبير الخط',
+                  tooltip: increaseTooltip ?? loc.a11yIncreaseFont,
                   onTap: onFontScaleIncrease,
                   textStyle: typography.textMdBold.copyWith(color: colors.textPrimary),
                 ),
@@ -105,7 +119,7 @@ class MeayarAccessibilityToolbar extends StatelessWidget {
                           ),
                           const SizedBox(width: 4.0),
                           Text(
-                            'تباين عالٍ',
+                            highContrastLabel ?? loc.a11yHighContrast,
                             style: typography.textXsMedium.copyWith(
                               color: isHighContrast ? colors.textInverse : colors.textPrimary,
                               fontWeight: isHighContrast ? FontWeight.w600 : FontWeight.w500,
@@ -161,6 +175,7 @@ class _ToolbarButton extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               label,
+              textDirection: TextDirection.ltr,
               style: textStyle ?? typography.textSmMedium.copyWith(color: colors.textPrimary),
             ),
           ),

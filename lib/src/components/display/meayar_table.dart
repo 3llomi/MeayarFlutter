@@ -114,9 +114,12 @@ class MeayarTable<T> extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
           child: Row(
             children: columns.map((col) {
-              final headerText = Text(
-                col.title,
-                style: typography.textXsMedium.copyWith(color: colors.textSecondary),
+              final headerText = Align(
+                alignment: col.alignment,
+                child: Text(
+                  col.title,
+                  style: typography.textXsMedium.copyWith(color: colors.textSecondary),
+                ),
               );
               if (col.width != null) {
                 return SizedBox(width: col.width, child: headerText);

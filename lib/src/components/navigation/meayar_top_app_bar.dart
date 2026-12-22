@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
+import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
 import '../buttons/meayar_button.dart';
 
@@ -20,6 +21,7 @@ class MeayarTopAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.backgroundColor,
     this.useSafeArea = true,
     this.showBottomBorder = true,
+    this.backTooltip,
   });
 
   final String title;
@@ -34,6 +36,9 @@ class MeayarTopAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool useSafeArea;
   final bool showBottomBorder;
 
+  /// Defaults to [MeayarLocalizations.backTooltip].
+  final String? backTooltip;
+
   @override
   Size get preferredSize => Size.fromHeight(
         56.0 + (bottom?.preferredSize.height ?? 0.0),
@@ -45,16 +50,15 @@ class MeayarTopAppBar extends StatelessWidget implements PreferredSizeWidget {
     final colors = meayar.colors;
     final typography = meayar.typography;
     final canPop = Navigator.canPop(context);
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     Widget? effectiveLeading = leading;
     if (effectiveLeading == null && (canPop || onNavigationClick != null)) {
       effectiveLeading = IconButton(
         icon: Icon(
-          isRtl ? MeayarIcons.arrowForward : MeayarIcons.arrowBack,
+          MeayarIcons.arrowBack, // mirrors itself in RTL
           color: colors.iconPrimary,
         ),
-        tooltip: 'رجوع',
+        tooltip: backTooltip ?? MeayarLocalizations.of(context).backTooltip,
         onPressed: onNavigationClick ?? () => Navigator.maybePop(context),
       );
     }

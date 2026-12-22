@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/utils/content_direction.dart';
 import 'meayar_tag.dart';
 
 /// Official MEAYAR Stat Card for dashboards, KPIs, and metrics.
@@ -78,11 +79,14 @@ class MeayarStatCard extends StatelessWidget {
               ),
               if (delta != null) ...[
                 const SizedBox(width: 6.0),
-                MeayarTag(
-                  text: delta!,
-                  color: isPositiveDelta ? MeayarTagColor.green : MeayarTagColor.red,
-                  hierarchy: MeayarTagHierarchy.secondary,
-                  size: MeayarTagSize.small,
+                Directionality(
+                  textDirection: contentDirection(delta!),
+                  child: MeayarTag(
+                    text: delta!,
+                    color: isPositiveDelta ? MeayarTagColor.green : MeayarTagColor.red,
+                    hierarchy: MeayarTagHierarchy.secondary,
+                    size: MeayarTagSize.small,
+                  ),
                 ),
               ],
             ],

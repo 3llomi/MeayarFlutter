@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
+import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/utils/content_direction.dart';
 import '../indicators/meayar_indicators.dart';
 import '../inputs/meayar_form_field_wrapper.dart';
 
@@ -28,19 +30,22 @@ class MeayarAttachedFileRow extends StatelessWidget {
     super.key,
     required this.file,
     required this.onRemove,
-    this.fallbackErrorMessage = 'فشل الرفع',
+    this.fallbackErrorMessage,
   });
 
   final MeayarFileItem file;
   final VoidCallback onRemove;
-  final String fallbackErrorMessage;
+
+  /// Defaults to [MeayarLocalizations.fileUploadFailed].
+  final String? fallbackErrorMessage;
 
   @override
   Widget build(BuildContext context) {
     final meayar = context.meayar;
     final colors = meayar.colors;
     final typography = meayar.typography;
-    final effectiveFailedText = fallbackErrorMessage;
+    final effectiveFailedText =
+        fallbackErrorMessage ?? MeayarLocalizations.of(context).fileUploadFailed;
 
     return Container(
       padding: const EdgeInsets.all(12.0),
@@ -83,6 +88,7 @@ class MeayarAttachedFileRow extends StatelessWidget {
                     ),
                     Text(
                       file.isError ? (file.errorMessage ?? effectiveFailedText) : file.sizeString,
+                      textDirection: file.isError ? null : contentDirection(file.sizeString),
                       style: typography.textXs.copyWith(
                         color: file.isError ? colors.textError : colors.textTertiary,
                       ),
@@ -115,9 +121,9 @@ class MeayarFileUpload extends StatelessWidget {
     required this.onSelectFiles,
     this.label,
     this.isMandatory = false,
-    this.dropzoneTitle = 'انقر لاختيار ملف من جهازك',
-    this.hintText = 'PDF, JPG, PNG (الحد الأقصى 10 ميغابايت)',
-    this.fallbackErrorMessage = 'فشل الرفع',
+    this.dropzoneTitle,
+    this.hintText,
+    this.fallbackErrorMessage,
     this.files = const [],
     this.onRemoveFile,
   });
@@ -125,9 +131,11 @@ class MeayarFileUpload extends StatelessWidget {
   final VoidCallback onSelectFiles;
   final String? label;
   final bool isMandatory;
-  final String dropzoneTitle;
-  final String hintText;
-  final String fallbackErrorMessage;
+
+  /// Texts left null come from [MeayarLocalizations].
+  final String? dropzoneTitle;
+  final String? hintText;
+  final String? fallbackErrorMessage;
   final List<MeayarFileItem> files;
   final ValueChanged<MeayarFileItem>? onRemoveFile;
 
@@ -136,8 +144,9 @@ class MeayarFileUpload extends StatelessWidget {
     final meayar = context.meayar;
     final colors = meayar.colors;
     final typography = meayar.typography;
-    final effectiveTitle = dropzoneTitle;
-    final effectiveHint = hintText;
+    final loc = MeayarLocalizations.of(context);
+    final effectiveTitle = dropzoneTitle ?? loc.fileUploadDropzoneTitle;
+    final effectiveHint = hintText ?? loc.fileUploadDefaultHint;
 
     final uploadContent = Column(
       crossAxisAlignment: CrossAxisAlignment.start,

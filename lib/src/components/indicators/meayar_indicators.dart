@@ -202,6 +202,7 @@ class MeayarBadge extends StatelessWidget {
       child: count != null
           ? Text(
               count! > 99 ? '99+' : '$count',
+              textDirection: TextDirection.ltr,
               style: typography.text2xsMedium.copyWith(color: textCol),
             )
           : const SizedBox.shrink(),
