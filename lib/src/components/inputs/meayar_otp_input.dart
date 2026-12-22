@@ -83,6 +83,16 @@ class _MeayarOtpInputState extends State<MeayarOtpInput> {
                   enabled: widget.enabled,
                   keyboardType: TextInputType.number,
                   inputFormatters: [
+                    // Arabic-Indic and Persian keyboards type ASCII digits.
+                    TextInputFormatter.withFunction(
+                      (_, value) => value.copyWith(
+                        text: value.text.replaceAllMapped(
+                          RegExp('[٠-٩۰-۹]'),
+                          // Both blocks start on a multiple of 16.
+                          (m) => '${m[0]!.codeUnitAt(0) % 16}',
+                        ),
+                      ),
+                    ),
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(widget.length),
                   ],

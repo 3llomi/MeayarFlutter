@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
+import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
 import '../display/meayar_avatar.dart';
 import '../display/meayar_divider.dart';
@@ -29,12 +30,13 @@ class MeayarDrawerContent extends StatelessWidget {
     this.userName,
     this.userNationalId,
     this.onLogoutClick,
-    this.logoutText = 'تسجيل الخروج',
-    this.headerTitle = 'بوابة الخدمات الحكومية',
-    this.headerSubtitle = 'الجمهورية العربية السورية',
-    this.footerText = 'معيار • الهوية الرقمية السورية',
+    this.logoutText,
+    this.headerTitle,
+    this.headerSubtitle,
+    this.footerText,
     this.width = 320.0,
     this.useSafeArea = true,
+    this.nationalIdLabel,
   });
 
   final List<MeayarDrawerItemData> items;
@@ -42,6 +44,8 @@ class MeayarDrawerContent extends StatelessWidget {
   final String? userName;
   final String? userNationalId;
   final VoidCallback? onLogoutClick;
+
+  /// Texts left null come from [MeayarLocalizations].
   final String? logoutText;
   final String? headerTitle;
   final String? headerSubtitle;
@@ -49,15 +53,19 @@ class MeayarDrawerContent extends StatelessWidget {
   final double? width;
   final bool useSafeArea;
 
+  /// Defaults to [MeayarLocalizations.drawerNationalId].
+  final String? nationalIdLabel;
+
   @override
   Widget build(BuildContext context) {
     final meayar = context.meayar;
     final colors = meayar.colors;
     final typography = meayar.typography;
-    final effectiveHeaderTitle = headerTitle ?? 'بوابة الخدمات الحكومية';
-    final effectiveHeaderSubtitle = headerSubtitle ?? 'الجمهورية العربية السورية';
-    final effectiveFooterText = footerText ?? 'معيار • الهوية الرقمية السورية';
-    final effectiveLogout = logoutText ?? 'تسجيل الخروج';
+    final loc = MeayarLocalizations.of(context);
+    final effectiveHeaderTitle = headerTitle ?? loc.drawerHeaderTitle;
+    final effectiveHeaderSubtitle = headerSubtitle ?? loc.drawerHeaderSubtitle;
+    final effectiveFooterText = footerText ?? loc.drawerFooterText;
+    final effectiveLogout = logoutText ?? loc.drawerLogout;
 
     final innerContent = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
@@ -123,7 +131,7 @@ class MeayarDrawerContent extends StatelessWidget {
                             ),
                             if (userNationalId != null)
                               Text(
-                                'الرقم الوطني: $userNationalId',
+                                '${nationalIdLabel ?? loc.drawerNationalId}: $userNationalId',
                                 style: typography.textXs.copyWith(color: colors.textTertiary),
                               ),
                           ],
@@ -251,6 +259,7 @@ class MeayarDrawer extends StatelessWidget {
     this.footerText,
     this.width = 320.0,
     this.useSafeArea = true,
+    this.nationalIdLabel,
   });
 
   final List<MeayarDrawerItemData> items;
@@ -264,6 +273,9 @@ class MeayarDrawer extends StatelessWidget {
   final String? footerText;
   final double? width;
   final bool useSafeArea;
+
+  /// Defaults to [MeayarLocalizations.drawerNationalId].
+  final String? nationalIdLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -285,6 +297,7 @@ class MeayarDrawer extends StatelessWidget {
         footerText: footerText,
         width: width,
         useSafeArea: useSafeArea,
+        nationalIdLabel: nationalIdLabel,
       ),
     );
   }
@@ -543,7 +556,11 @@ class MeayarNavigationDrawer extends StatelessWidget {
     this.footerText,
     this.scrimColor = const Color(0x80000000),
     this.gesturesEnabled = true,
+    this.nationalIdLabel,
   });
+
+  /// Defaults to [MeayarLocalizations.drawerNationalId].
+  final String? nationalIdLabel;
 
   final List<MeayarDrawerItemData> items;
   final ValueChanged<MeayarDrawerItemData> onItemSelected;
@@ -579,6 +596,7 @@ class MeayarNavigationDrawer extends StatelessWidget {
         headerTitle: headerTitle,
         headerSubtitle: headerSubtitle,
         footerText: footerText,
+        nationalIdLabel: nationalIdLabel,
       ),
       child: child,
     );

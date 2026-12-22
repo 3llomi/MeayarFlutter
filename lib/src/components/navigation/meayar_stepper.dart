@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/utils/meayar_numbering.dart';
 
 class MeayarStep {
   const MeayarStep({
@@ -18,10 +19,14 @@ class MeayarStepper extends StatelessWidget {
     super.key,
     required this.steps,
     required this.currentStepIndex,
+    this.numberingSystem = MeayarNumberingSystem.latin,
   });
 
   final List<MeayarStep> steps;
   final int currentStepIndex;
+
+  /// Digits of the step numbers.
+  final MeayarNumberingSystem numberingSystem;
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +75,7 @@ class MeayarStepper extends StatelessWidget {
                     child: isCompleted
                         ? Icon(MeayarIcons.check, size: 16.0, color: circleFg)
                         : Text(
-                            '${index + 1}',
+                            numberingSystem.format('${index + 1}'),
                             style: typography.textXsMedium.copyWith(color: circleFg),
                           ),
                   ),

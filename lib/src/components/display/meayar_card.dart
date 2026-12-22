@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
 import '../buttons/meayar_button.dart';
 import 'meayar_tag.dart';
@@ -72,8 +73,8 @@ class MeayarServiceCard extends StatelessWidget {
     required this.description,
     required this.onStartService,
     this.onViewDetails,
-    this.startServiceText = 'ابدأ الخدمة',
-    this.viewDetailsText = 'تفاصيل الخدمة',
+    this.startServiceText,
+    this.viewDetailsText,
     this.tagText,
     this.tagColor = MeayarTagColor.primary,
     this.metaList = const [],
@@ -84,8 +85,12 @@ class MeayarServiceCard extends StatelessWidget {
   final String description;
   final VoidCallback onStartService;
   final VoidCallback? onViewDetails;
-  final String startServiceText;
-  final String viewDetailsText;
+
+  /// Defaults to [MeayarLocalizations.cardStartService].
+  final String? startServiceText;
+
+  /// Defaults to [MeayarLocalizations.cardViewDetails].
+  final String? viewDetailsText;
   final String? tagText;
   final MeayarTagColor tagColor;
   final List<MeayarServiceMeta> metaList;
@@ -96,8 +101,9 @@ class MeayarServiceCard extends StatelessWidget {
     final meayar = context.meayar;
     final colors = meayar.colors;
     final typography = meayar.typography;
-    final effectiveStart = startServiceText;
-    final effectiveDetails = viewDetailsText;
+    final loc = MeayarLocalizations.of(context);
+    final effectiveStart = startServiceText ?? loc.cardStartService;
+    final effectiveDetails = viewDetailsText ?? loc.cardViewDetails;
 
     return Container(
       decoration: BoxDecoration(
