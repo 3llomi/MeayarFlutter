@@ -40,6 +40,8 @@ class MeayarTextField extends StatefulWidget {
     this.maxLines = 1,
     this.minLines,
     this.borderRadius,
+    this.validator,
+    this.onSaved,
   });
 
   final TextEditingController? controller;
@@ -65,6 +67,13 @@ class MeayarTextField extends StatefulWidget {
   final int? minLines;
   final BorderRadius? borderRadius;
 
+  /// Validates the current text inside an enclosing [Form]. The returned
+  /// message is shown under the field unless [errorMessage] is set.
+  final FormFieldValidator<String>? validator;
+
+  /// Receives the current text on [FormState.save].
+  final FormFieldSetter<String>? onSaved;
+
   @override
   State<MeayarTextField> createState() => _MeayarTextFieldState();
 }
@@ -73,6 +82,8 @@ class _MeayarTextFieldState extends State<MeayarTextField> {
   FocusNode? _internalFocusNode;
   FocusNode get _effectiveFocusNode => widget.focusNode ?? (_internalFocusNode ??= FocusNode());
   bool _isFocused = false;
+  late String _text = widget.initialValue ?? '';
+  String get _currentText => widget.controller?.text ?? _text;
 
   @override
   void initState() {
@@ -106,11 +117,23 @@ class _MeayarTextFieldState extends State<MeayarTextField> {
 
   @override
   Widget build(BuildContext context) {
+    return FormField<String>(
+      enabled: widget.enabled,
+      validator: widget.validator == null ? null : (_) => widget.validator!(_currentText),
+      onSaved: widget.onSaved == null ? null : (_) => widget.onSaved!(_currentText),
+      builder: _buildField,
+    );
+  }
+
+  Widget _buildField(FormFieldState<String> field) {
+    final context = field.context;
     final meayar = context.meayar;
     final colors = meayar.colors;
     final typography = meayar.typography;
 
-    final hasError = widget.isError || (widget.errorMessage != null && widget.errorMessage!.isNotEmpty);
+    final errorMessage = widget.errorMessage?.isNotEmpty == true ? widget.errorMessage : field.errorText;
+    final isError = widget.isError || field.hasError;
+    final hasError = isError || (errorMessage != null && errorMessage.isNotEmpty);
 
     Color borderColor;
     double borderWidth;
@@ -138,8 +161,8 @@ class _MeayarTextFieldState extends State<MeayarTextField> {
       label: widget.label,
       isMandatory: widget.isMandatory,
       helperText: widget.helperText,
-      errorMessage: widget.errorMessage,
-      isError: widget.isError,
+      errorMessage: errorMessage,
+      isError: isError,
       enabled: widget.enabled,
       labelledByChild: true,
       child: MeayarTapTarget(border: 1.5, child: AnimatedContainer(
@@ -176,7 +199,11 @@ class _MeayarTextFieldState extends State<MeayarTextField> {
                   controller: widget.controller,
                   initialValue: widget.controller == null ? widget.initialValue : null,
                   focusNode: _effectiveFocusNode,
-                  onChanged: widget.onChanged,
+                  onChanged: (value) {
+                    _text = value;
+                    field.didChange(value);
+                    widget.onChanged?.call(value);
+                  },
                   onFieldSubmitted: widget.onSubmitted,
                   enabled: widget.enabled,
                   readOnly: widget.readOnly,

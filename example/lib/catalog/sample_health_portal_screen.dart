@@ -155,7 +155,7 @@ class _HealthServicePortalScreenState extends State<HealthServicePortalScreen> {
                   tabs: _filterTabs,
                   selectedIndex: _selectedFilterTab,
                   onTabSelected: (i) => setState(() => _selectedFilterTab = i),
-                  style: MeayarTabStyle.pill,
+                  variant: MeayarTabStyle.pill,
                 ),
               ),
 
@@ -165,7 +165,7 @@ class _HealthServicePortalScreenState extends State<HealthServicePortalScreen> {
                 child: MeayarAlert(
                   title: 'تنويه رسمي',
                   description: 'تم تفعيل حجز المواعيد المسبقة للعيادات الخارجية والمشافي العامة في دمشق وحلب.',
-                  style: MeayarAlertStyle.secondary,
+                  variant: MeayarAlertStyle.secondary,
                 ),
               ),
 

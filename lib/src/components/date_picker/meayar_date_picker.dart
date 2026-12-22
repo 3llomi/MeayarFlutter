@@ -24,7 +24,9 @@ class MeayarDatePicker extends StatelessWidget {
     this.isMandatory = false,
     this.placeholder,
     this.dialogTitle,
+    @Deprecated('Use confirmText instead.')
     this.confirmButtonText,
+    @Deprecated('Use cancelText instead.')
     this.cancelButtonText,
     this.confirmText,
     this.cancelText,
@@ -50,7 +52,9 @@ class MeayarDatePicker extends StatelessWidget {
   /// Defaults to [MeayarLocalizations.datePickerPlaceholder].
   final String? placeholder;
   final String? dialogTitle;
+  @Deprecated('Use confirmText instead.')
   final String? confirmButtonText;
+  @Deprecated('Use cancelText instead.')
   final String? cancelButtonText;
   final String? confirmText;
   final String? cancelText;

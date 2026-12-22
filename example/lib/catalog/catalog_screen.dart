@@ -191,7 +191,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     useSafeArea: false,
                     showBottomBorder: false,
                     title: 'بوابة المعاملات الحكومية',
-                    onNavigationClick: widget.onOpenDrawer,
+                    onNavigationPressed: widget.onOpenDrawer,
                     leading: IconButton(
                       icon: const Icon(MeayarIcons.menu),
                       onPressed: widget.onOpenDrawer,
@@ -253,7 +253,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   tabs: const ['نظرة عامة', 'الطلبات الحالية', 'الأرشيف'],
                   selectedIndex: _tabIndexLine,
                   onTabSelected: (idx) => setState(() => _tabIndexLine = idx),
-                  style: MeayarTabStyle.line,
+                  variant: MeayarTabStyle.line,
                 ),
                 const SizedBox(height: 16.0),
                 Text(
@@ -265,7 +265,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   tabs: const ['يومي', 'أسبوعي', 'شهري', 'سنوي'],
                   selectedIndex: _tabIndexPill,
                   onTabSelected: (idx) => setState(() => _tabIndexPill = idx),
-                  style: MeayarTabStyle.pill,
+                  variant: MeayarTabStyle.pill,
                 ),
               ],
             ),
@@ -946,7 +946,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 MeayarPagination(
                   currentPage: _currentPageNumber,
                   totalPages: 5,
-                  onPageSelected: (p) => setState(() => _currentPageNumber = p),
+                  onPageChanged: (p) => setState(() => _currentPageNumber = p),
                   showLabels: true,
                 ),
                 const SizedBox(height: 16.0),
@@ -958,7 +958,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 MeayarPagination(
                   currentPage: _currentPageNumber,
                   totalPages: 5,
-                  onPageSelected: (p) => setState(() => _currentPageNumber = p),
+                  onPageChanged: (p) => setState(() => _currentPageNumber = p),
                   showLabels: false,
                 ),
               ],
@@ -1157,7 +1157,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   description: 'لم تقم بتقديم أي طلبات عبر المنظومة بعد. يمكنك بدء معاملة جديدة بالضغط على الزر أدناه.',
                   type: MeayarEmptyStateType.noData,
                   actionText: 'تقديم طلب جديد',
-                  onActionClick: () {},
+                  onAction: () {},
                 ),
                 const SizedBox(height: 12.0),
                 const MeayarDivider(),
@@ -1167,7 +1167,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   description: 'لم نتمكن من العثور على أي نتائج لكلمة البحث المدخلة. يرجى تجربة عبارات بحث بديلة.',
                   type: MeayarEmptyStateType.noResults,
                   actionText: 'مسح البحث',
-                  onActionClick: () {},
+                  onAction: () {},
                 ),
                 const SizedBox(height: 12.0),
                 const MeayarDivider(),
@@ -1177,7 +1177,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   description: 'حدث خطأ أثناء الاتصال بالخادم الحكومي. يرجى التحقق من اتصال الإنترنت والمحاولة مجدداً.',
                   type: MeayarEmptyStateType.error,
                   actionText: 'إعادة المحاولة',
-                  onActionClick: () {},
+                  onAction: () {},
                 ),
               ],
             ),
@@ -1197,29 +1197,29 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 MeayarAlert(
                   title: 'تنبيه رئيسي (Style=Primary)',
                   description: 'تنبيه رسمي بارز بخلفية الأخضر السوري الأساسي #094239.',
-                  style: MeayarAlertStyle.primary,
-                  onDismiss: () {},
+                  variant: MeayarAlertStyle.primary,
+                  onClose: () {},
                 ),
                 const SizedBox(height: 12.0),
                 MeayarAlert(
                   title: 'تنبيه ثانوي (Style=Secondary)',
                   description: 'تنبيه هادئ بخلفية الأخضر المخفف #D8DFDE.',
-                  style: MeayarAlertStyle.secondary,
-                  onDismiss: () {},
+                  variant: MeayarAlertStyle.secondary,
+                  onClose: () {},
                 ),
                 const SizedBox(height: 12.0),
                 MeayarAlert(
                   title: 'تنبيه محايد (Style=Neutral)',
                   description: 'تنبيه رمادي للملاحظات التنظيمية العامة.',
-                  style: MeayarAlertStyle.neutral,
-                  onDismiss: () {},
+                  variant: MeayarAlertStyle.neutral,
+                  onClose: () {},
                 ),
                 const SizedBox(height: 12.0),
                 MeayarAlert(
                   title: 'تنبيه بسيط (Style=Simple)',
                   description: 'تنبيه بإطار خفيف وبدون خلفية ملونة للملاحظات الخفيفة.',
-                  style: MeayarAlertStyle.simple,
-                  onDismiss: () {},
+                  variant: MeayarAlertStyle.simple,
+                  onClose: () {},
                 ),
               ],
             ),
@@ -1278,7 +1278,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     const SizedBox(width: 8.0),
                     const Flexible(
                       child: MeayarTooltip(
-                        text: 'الرقم الوطني يتألف من 11 خانة رقمية',
+                        message: 'الرقم الوطني يتألف من 11 خانة رقمية',
                         icon: MeayarIcons.info,
                       ),
                     ),
@@ -1339,8 +1339,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 MeayarSnackbarWidget(
                   message: 'تم أرشفة المعاملة بنجاح',
                   actionLabel: 'تراجع',
-                  onActionClick: () {},
-                  style: MeayarSnackbarStyle.inverse,
+                  onAction: () {},
+                  variant: MeayarSnackbarStyle.inverse,
                 ),
                 const SizedBox(height: 16.0),
                 Text(
@@ -1351,9 +1351,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 MeayarSnackbarWidget(
                   message: 'تم تقديم الطلب إلى وزارة الصحة برقم مرجعي #94821',
                   actionLabel: 'عرض التفاصيل',
-                  onActionClick: () {},
-                  onDismissClick: () {},
-                  style: MeayarSnackbarStyle.brand,
+                  onAction: () {},
+                  onClose: () {},
+                  variant: MeayarSnackbarStyle.brand,
                 ),
                 const SizedBox(height: 16.0),
                 Text(
@@ -1374,7 +1374,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           context,
                           message: 'تم حفظ التعديلات في السجل الرقمي السوري بنجاح',
                           actionLabel: 'عرض',
-                          style: MeayarSnackbarStyle.brand,
+                          variant: MeayarSnackbarStyle.brand,
                           icon: Icon(MeayarIcons.checkCircle, size: 20.0, color: colors.textInverse),
                         );
                       },
@@ -1388,7 +1388,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           context,
                           message: 'إشعار نظام: تم تحديث البيانات بنجاح',
                           actionLabel: 'حسناً',
-                          style: MeayarSnackbarStyle.inverse,
+                          variant: MeayarSnackbarStyle.inverse,
                           icon: Icon(MeayarIcons.info, size: 20.0, color: colors.textInverse),
                         );
                       },
@@ -1402,12 +1402,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           context,
                           message: 'تم نقل المعاملة إلى سلة المحذوفات',
                           actionLabel: 'تراجع',
-                          style: MeayarSnackbarStyle.brand,
+                          variant: MeayarSnackbarStyle.brand,
                           onAction: () {
                             MeayarSnackbar.show(
                               context,
                               message: 'تم التراجع عن الحذف بنجاح',
-                              style: MeayarSnackbarStyle.inverse,
+                              variant: MeayarSnackbarStyle.inverse,
                             );
                           },
                         );
@@ -1466,7 +1466,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
               if (_showCookieConsentDemo)
                 MeayarCookieConsent(
                   onAcceptAll: () => setState(() => _showCookieConsentDemo = false),
-                  onCustomize: () {},
+                  onCustomize: () => MeayarSnackbar.show(
+                    context,
+                    message: 'هنا تفتح صفحة إعدادات الخصوصية في تطبيقك',
+                  ),
                   onDecline: () => setState(() => _showCookieConsentDemo = false),
                 )
               else
@@ -1640,7 +1643,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       _selectedCalendarTypeIndex = idx;
                     });
                   },
-                  style: MeayarTabStyle.pill,
+                  variant: MeayarTabStyle.pill,
                 ),
                 const SizedBox(height: 12.0),
                 Text(
@@ -1730,7 +1733,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       onItemSelected: (item) => setState(() => _selectedDrawerItem = item.id),
                       userName: 'حمزة الخطيب',
                       userNationalId: '01030094821',
-                      onLogoutClick: () {},
+                      onLogout: () {},
                     ),
                   ),
                 ),

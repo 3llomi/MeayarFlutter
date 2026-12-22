@@ -28,7 +28,7 @@ class MeayarPagination extends StatelessWidget {
     super.key,
     required this.currentPage,
     required this.totalPages,
-    this.onPageSelected,
+    @Deprecated('Use onPageChanged instead.') this.onPageSelected,
     this.onPageChanged,
     this.showLabels = false,
     this.previousLabel,
@@ -38,6 +38,7 @@ class MeayarPagination extends StatelessWidget {
 
   final int currentPage; // 1-based
   final int totalPages;
+  @Deprecated('Use onPageChanged instead.')
   final ValueChanged<int>? onPageSelected;
   final ValueChanged<int>? onPageChanged;
   final bool showLabels;

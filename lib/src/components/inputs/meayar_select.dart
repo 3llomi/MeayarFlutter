@@ -23,6 +23,8 @@ class MeayarSelect<T> extends StatelessWidget {
     this.enabled = true,
     this.leading,
     this.borderRadius,
+    this.validator,
+    this.onSaved,
   });
 
   final List<T> items;
@@ -39,14 +41,36 @@ class MeayarSelect<T> extends StatelessWidget {
   final Widget? leading;
   final BorderRadius? borderRadius;
 
+  /// Validates [selectedItem] inside an enclosing [Form]. The returned message
+  /// is shown under the field unless [errorMessage] is set.
+  ///
+  /// The selection is owned by the caller: [FormState.reset] clears the message
+  /// but does not change [selectedItem].
+  final FormFieldValidator<T>? validator;
+
+  /// Receives [selectedItem] on [FormState.save].
+  final FormFieldSetter<T>? onSaved;
+
   @override
   Widget build(BuildContext context) {
+    return FormField<T>(
+      enabled: enabled,
+      validator: validator == null ? null : (_) => validator!(selectedItem),
+      onSaved: onSaved == null ? null : (_) => onSaved!(selectedItem),
+      builder: _buildField,
+    );
+  }
+
+  Widget _buildField(FormFieldState<T> field) {
+    final context = field.context;
     final meayar = context.meayar;
     final colors = meayar.colors;
     final typography = meayar.typography;
     final effectivePlaceholder = placeholder ?? MeayarLocalizations.of(context).selectPlaceholder;
 
-    final hasError = isError || (errorMessage != null && errorMessage!.isNotEmpty);
+    final message = errorMessage?.isNotEmpty == true ? errorMessage : field.errorText;
+    final invalid = isError || field.hasError;
+    final hasError = invalid || (message != null && message.isNotEmpty);
     final borderColor = !enabled
         ? colors.borderSubtle
         : hasError
@@ -59,8 +83,8 @@ class MeayarSelect<T> extends StatelessWidget {
       label: label,
       isMandatory: isMandatory,
       helperText: helperText,
-      errorMessage: errorMessage,
-      isError: isError,
+      errorMessage: message,
+      isError: invalid,
       enabled: enabled,
       labelledByChild: true,
       child: Builder(
@@ -70,7 +94,7 @@ class MeayarSelect<T> extends StatelessWidget {
             enabled: enabled,
             label: label,
             child: MeayarFocusRing(borderRadius: effectiveRadius, child: InkWell(
-            onTap: enabled ? () => _showSelection(triggerContext) : null,
+            onTap: enabled ? () => _showSelection(triggerContext, field) : null,
             borderRadius: effectiveRadius,
             child: Container(
               constraints: const BoxConstraints(minHeight: 44.0),
@@ -120,7 +144,7 @@ class MeayarSelect<T> extends StatelessWidget {
     );
   }
 
-  void _showSelection(BuildContext triggerContext) async {
+  void _showSelection(BuildContext triggerContext, FormFieldState<T> field) async {
     final renderBox = triggerContext.findRenderObject() as RenderBox?;
     if (renderBox == null) return;
     final overlay = Overlay.of(triggerContext).context.findRenderObject() as RenderBox?;
@@ -182,6 +206,7 @@ class MeayarSelect<T> extends StatelessWidget {
 
     if (selected != null) {
       onItemSelected(selected);
+      if (field.mounted) field.didChange(selected);
     }
   }
 }

@@ -15,13 +15,18 @@ class MeayarTabs extends StatelessWidget {
     required this.tabs,
     required this.selectedIndex,
     required this.onTabSelected,
-    this.style = MeayarTabStyle.line,
-  });
+    MeayarTabStyle? variant,
+    @Deprecated('Use variant instead.') MeayarTabStyle? style,
+  }) : variant = variant ?? style ?? MeayarTabStyle.line;
 
   final List<String> tabs;
   final int selectedIndex;
   final ValueChanged<int> onTabSelected;
-  final MeayarTabStyle style;
+  final MeayarTabStyle variant;
+
+  /// Old name of [variant].
+  @Deprecated('Use variant instead.')
+  MeayarTabStyle get style => variant;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +34,7 @@ class MeayarTabs extends StatelessWidget {
     final colors = meayar.colors;
     final typography = meayar.typography;
 
-    if (style == MeayarTabStyle.pill) {
+    if (variant == MeayarTabStyle.pill) {
       return Stack(
         children: [
           Positioned.fill(

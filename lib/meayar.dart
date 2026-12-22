@@ -18,6 +18,7 @@ export 'src/components/buttons/meayar_button.dart';
 export 'src/components/buttons/meayar_button_group.dart';
 
 // Inputs
+export 'src/components/inputs/meayar_form_field_wrapper.dart';
 export 'src/components/inputs/meayar_text_field.dart';
 export 'src/components/inputs/meayar_select.dart';
 export 'src/components/inputs/meayar_otp_input.dart';

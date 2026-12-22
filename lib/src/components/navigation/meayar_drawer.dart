@@ -33,7 +33,9 @@ class MeayarDrawerContent extends StatelessWidget {
     required this.onItemSelected,
     this.userName,
     this.userNationalId,
-    this.onLogoutClick,
+    VoidCallback? onLogout,
+    @Deprecated('Use onLogout instead.')
+    VoidCallback? onLogoutClick,
     this.logoutText,
     this.headerTitle,
     this.headerSubtitle,
@@ -41,13 +43,17 @@ class MeayarDrawerContent extends StatelessWidget {
     this.width = 320.0,
     this.useSafeArea = true,
     this.nationalIdLabel,
-  });
+  }) : onLogout = onLogout ?? onLogoutClick;
 
   final List<MeayarDrawerItemData> items;
   final ValueChanged<MeayarDrawerItemData> onItemSelected;
   final String? userName;
   final String? userNationalId;
-  final VoidCallback? onLogoutClick;
+  final VoidCallback? onLogout;
+
+  /// Old name of [onLogout].
+  @Deprecated('Use onLogout instead.')
+  VoidCallback? get onLogoutClick => onLogout;
 
   /// Texts left null come from [MeayarLocalizations].
   final String? logoutText;
@@ -208,10 +214,10 @@ class MeayarDrawerContent extends StatelessWidget {
                 ),
               ),
 
-              if (onLogoutClick != null) ...[
+              if (onLogout != null) ...[
                 const MeayarDivider(),
                 MeayarHitSlop(child: MeayarFocusRing(inset: true, child: InkWell(
-                  onTap: onLogoutClick,
+                  onTap: onLogout,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 4.0),
                     child: Row(
@@ -262,7 +268,9 @@ class MeayarDrawer extends StatelessWidget {
     required this.onItemSelected,
     this.userName,
     this.userNationalId,
-    this.onLogoutClick,
+    VoidCallback? onLogout,
+    @Deprecated('Use onLogout instead.')
+    VoidCallback? onLogoutClick,
     this.logoutText,
     this.headerTitle,
     this.headerSubtitle,
@@ -270,13 +278,17 @@ class MeayarDrawer extends StatelessWidget {
     this.width = 320.0,
     this.useSafeArea = true,
     this.nationalIdLabel,
-  });
+  }) : onLogout = onLogout ?? onLogoutClick;
 
   final List<MeayarDrawerItemData> items;
   final ValueChanged<MeayarDrawerItemData> onItemSelected;
   final String? userName;
   final String? userNationalId;
-  final VoidCallback? onLogoutClick;
+  final VoidCallback? onLogout;
+
+  /// Old name of [onLogout].
+  @Deprecated('Use onLogout instead.')
+  VoidCallback? get onLogoutClick => onLogout;
   final String? logoutText;
   final String? headerTitle;
   final String? headerSubtitle;
@@ -300,7 +312,7 @@ class MeayarDrawer extends StatelessWidget {
         onItemSelected: onItemSelected,
         userName: userName,
         userNationalId: userNationalId,
-        onLogoutClick: onLogoutClick,
+        onLogout: onLogout,
         logoutText: logoutText,
         headerTitle: headerTitle,
         headerSubtitle: headerSubtitle,
@@ -574,7 +586,9 @@ class MeayarNavigationDrawer extends StatelessWidget {
     this.controller,
     this.userName,
     this.userNationalId,
-    this.onLogoutClick,
+    VoidCallback? onLogout,
+    @Deprecated('Use onLogout instead.')
+    VoidCallback? onLogoutClick,
     this.logoutText,
     this.headerTitle,
     this.headerSubtitle,
@@ -582,7 +596,7 @@ class MeayarNavigationDrawer extends StatelessWidget {
     this.scrimColor = const Color(0x80000000),
     this.gesturesEnabled = true,
     this.nationalIdLabel,
-  });
+  }) : onLogout = onLogout ?? onLogoutClick;
 
   /// Defaults to [MeayarLocalizations.drawerNationalId].
   final String? nationalIdLabel;
@@ -593,7 +607,11 @@ class MeayarNavigationDrawer extends StatelessWidget {
   final MeayarDrawerController? controller;
   final String? userName;
   final String? userNationalId;
-  final VoidCallback? onLogoutClick;
+  final VoidCallback? onLogout;
+
+  /// Old name of [onLogout].
+  @Deprecated('Use onLogout instead.')
+  VoidCallback? get onLogoutClick => onLogout;
   final String? logoutText;
   final String? headerTitle;
   final String? headerSubtitle;
@@ -616,7 +634,7 @@ class MeayarNavigationDrawer extends StatelessWidget {
         onItemSelected: onItemSelected,
         userName: userName,
         userNationalId: userNationalId,
-        onLogoutClick: onLogoutClick,
+        onLogout: onLogout,
         logoutText: logoutText,
         headerTitle: headerTitle,
         headerSubtitle: headerSubtitle,

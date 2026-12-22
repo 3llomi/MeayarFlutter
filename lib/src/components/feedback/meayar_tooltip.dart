@@ -10,15 +10,16 @@ import '../../core/widgets/meayar_focus_ring.dart';
 class MeayarTooltip extends StatelessWidget {
   const MeayarTooltip({
     super.key,
-    this.text,
+    @Deprecated('Use message instead.') this.text,
     this.message,
     this.icon,
     this.child,
     this.backgroundColor,
     this.contentColor,
     this.waitDuration = const Duration(milliseconds: 500),
-  }) : assert(text != null || message != null, 'Either text or message must be provided');
+  }) : assert(text != null || message != null, 'message must be provided');
 
+  @Deprecated('Use message instead.')
   final String? text;
   final String? message;
   final IconData? icon;
@@ -136,7 +137,7 @@ class _MeayarTooltipBoxState extends State<MeayarTooltipBox> {
             MediaQuery.paddingOf(context) + MediaQuery.viewInsetsOf(context) + const EdgeInsets.all(8.0),
           ),
           child: MeayarTooltip(
-            text: widget.tooltipText,
+            message: widget.tooltipText,
             icon: widget.icon,
           ),
         ),

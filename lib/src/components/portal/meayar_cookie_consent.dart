@@ -24,6 +24,10 @@ class MeayarCookieConsent extends StatelessWidget {
   final String? title;
   final String? description;
   final String? acceptText;
+  /// Called when the customize button is pressed; the button is hidden when null.
+  ///
+  /// The banner has no preferences panel of its own: open your app's cookie
+  /// settings page or sheet here.
   final VoidCallback? onCustomize;
   final String? customizeText;
   final VoidCallback? onDecline;

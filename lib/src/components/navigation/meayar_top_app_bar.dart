@@ -15,7 +15,9 @@ class MeayarTopAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     this.subtitle,
     this.leading,
-    this.onNavigationClick,
+    VoidCallback? onNavigationPressed,
+    @Deprecated('Use onNavigationPressed instead.')
+    VoidCallback? onNavigationClick,
     this.actions,
     this.elevation = 0.0,
     this.bottom,
@@ -24,12 +26,16 @@ class MeayarTopAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.useSafeArea = true,
     this.showBottomBorder = true,
     this.backTooltip,
-  });
+  }) : onNavigationPressed = onNavigationPressed ?? onNavigationClick;
 
   final String title;
   final String? subtitle;
   final Widget? leading;
-  final VoidCallback? onNavigationClick;
+  final VoidCallback? onNavigationPressed;
+
+  /// Old name of [onNavigationPressed].
+  @Deprecated('Use onNavigationPressed instead.')
+  VoidCallback? get onNavigationClick => onNavigationPressed;
   final List<Widget>? actions;
   final double elevation;
   final PreferredSizeWidget? bottom;
@@ -54,14 +60,14 @@ class MeayarTopAppBar extends StatelessWidget implements PreferredSizeWidget {
     final canPop = Navigator.canPop(context);
 
     Widget? effectiveLeading = leading;
-    if (effectiveLeading == null && (canPop || onNavigationClick != null)) {
+    if (effectiveLeading == null && (canPop || onNavigationPressed != null)) {
       effectiveLeading = MeayarHitSlop(maxStart: 0.0, child: MeayarTapTarget(child: MeayarFocusRing(borderRadius: BorderRadius.circular(24.0), child: IconButton(
         icon: Icon(
           MeayarIcons.arrowBack, // mirrors itself in RTL
           color: colors.iconPrimary,
         ),
         tooltip: backTooltip ?? MeayarLocalizations.of(context).backTooltip,
-        onPressed: onNavigationClick ?? () => Navigator.maybePop(context),
+        onPressed: onNavigationPressed ?? () => Navigator.maybePop(context),
       ))));
     }
 

@@ -22,7 +22,8 @@ class MeayarSnackbar {
   static void show(
     BuildContext context, {
     required String message,
-    MeayarSnackbarStyle style = MeayarSnackbarStyle.inverse,
+    MeayarSnackbarStyle? variant,
+    @Deprecated('Use variant instead.') MeayarSnackbarStyle? style,
     String? actionLabel,
     VoidCallback? onAction,
     Duration duration = const Duration(seconds: 4),
@@ -31,7 +32,10 @@ class MeayarSnackbar {
     final meayar = context.meayar;
     final colors = meayar.colors;
     final typography = meayar.typography;
-    final resolved = _MeayarSnackbarResolvedStyle.resolve(style, colors);
+    final resolved = _MeayarSnackbarResolvedStyle.resolve(
+      variant ?? style ?? MeayarSnackbarStyle.inverse,
+      colors,
+    );
     final bg = resolved.bg;
     final fg = resolved.fg;
     final actionColor = resolved.actionColor;
@@ -83,25 +87,42 @@ class MeayarSnackbarWidget extends StatelessWidget {
     super.key,
     required this.message,
     this.actionLabel,
-    this.onActionClick,
-    this.onDismissClick,
-    this.style = MeayarSnackbarStyle.inverse,
+    VoidCallback? onAction,
+    @Deprecated('Use onAction instead.') VoidCallback? onActionClick,
+    VoidCallback? onClose,
+    @Deprecated('Use onClose instead.') VoidCallback? onDismissClick,
+    MeayarSnackbarStyle? variant,
+    @Deprecated('Use variant instead.') MeayarSnackbarStyle? style,
     this.icon,
-  });
+  })  : onAction = onAction ?? onActionClick,
+        onClose = onClose ?? onDismissClick,
+        variant = variant ?? style ?? MeayarSnackbarStyle.inverse;
 
   final String message;
   final String? actionLabel;
-  final VoidCallback? onActionClick;
-  final VoidCallback? onDismissClick;
-  final MeayarSnackbarStyle style;
+  final VoidCallback? onAction;
+  final VoidCallback? onClose;
+  final MeayarSnackbarStyle variant;
   final Widget? icon;
+
+  /// Old name of [onAction].
+  @Deprecated('Use onAction instead.')
+  VoidCallback? get onActionClick => onAction;
+
+  /// Old name of [onClose].
+  @Deprecated('Use onClose instead.')
+  VoidCallback? get onDismissClick => onClose;
+
+  /// Old name of [variant].
+  @Deprecated('Use variant instead.')
+  MeayarSnackbarStyle get style => variant;
 
   @override
   Widget build(BuildContext context) {
     final meayar = context.meayar;
     final colors = meayar.colors;
     final typography = meayar.typography;
-    final resolved = _MeayarSnackbarResolvedStyle.resolve(style, colors);
+    final resolved = _MeayarSnackbarResolvedStyle.resolve(variant, colors);
     final bg = resolved.bg;
     final fg = resolved.fg;
     final actionColor = resolved.actionColor;
@@ -173,7 +194,7 @@ class MeayarSnackbarWidget extends StatelessWidget {
                   label: MeayarLocalizations.of(context).closeLabel,
                   child: MeayarFocusRing(
                     child: InkWell(
-                      onTap: onDismissClick,
+                      onTap: onClose,
                       child: Icon(MeayarIcons.close, size: 18.0, color: fg),
                     ),
                   ),

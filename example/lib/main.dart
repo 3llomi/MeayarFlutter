@@ -159,7 +159,7 @@ class _MeayarMainShellState extends State<MeayarMainShell> {
         });
         _drawerController.close();
       },
-      onLogoutClick: () {
+      onLogout: () {
         setState(() => _selectedBottomNav = 3);
         _drawerController.close();
       },

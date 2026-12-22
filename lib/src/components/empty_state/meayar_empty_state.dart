@@ -18,19 +18,31 @@ class MeayarEmptyState extends StatelessWidget {
     this.type = MeayarEmptyStateType.noData,
     this.icon,
     this.actionText,
-    this.onActionClick,
+    VoidCallback? onAction,
+    @Deprecated('Use onAction instead.') VoidCallback? onActionClick,
     this.secondaryActionText,
-    this.onSecondaryActionClick,
-  });
+    VoidCallback? onSecondaryAction,
+    @Deprecated('Use onSecondaryAction instead.')
+    VoidCallback? onSecondaryActionClick,
+  })  : onAction = onAction ?? onActionClick,
+        onSecondaryAction = onSecondaryAction ?? onSecondaryActionClick;
 
   final String title;
   final String description;
   final MeayarEmptyStateType type;
   final Widget? icon;
   final String? actionText;
-  final VoidCallback? onActionClick;
+  final VoidCallback? onAction;
   final String? secondaryActionText;
-  final VoidCallback? onSecondaryActionClick;
+  final VoidCallback? onSecondaryAction;
+
+  /// Old name of [onAction].
+  @Deprecated('Use onAction instead.')
+  VoidCallback? get onActionClick => onAction;
+
+  /// Old name of [onSecondaryAction].
+  @Deprecated('Use onSecondaryAction instead.')
+  VoidCallback? get onSecondaryActionClick => onSecondaryAction;
 
   @override
   Widget build(BuildContext context) {
@@ -93,14 +105,14 @@ class MeayarEmptyState extends StatelessWidget {
                   if (actionText != null)
                     MeayarButton(
                       text: actionText,
-                      onPressed: onActionClick,
+                      onPressed: onAction,
                       variant: MeayarButtonVariant.primary,
                       size: MeayarButtonSize.sm,
                     ),
                   if (secondaryActionText != null)
                     MeayarButton(
                       text: secondaryActionText,
-                      onPressed: onSecondaryActionClick,
+                      onPressed: onSecondaryAction,
                       variant: MeayarButtonVariant.outlined,
                       size: MeayarButtonSize.sm,
                     ),

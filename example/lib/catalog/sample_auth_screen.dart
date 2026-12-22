@@ -95,7 +95,7 @@ class _MeayarAuthScreenState extends State<MeayarAuthScreen> {
                                 _selectedTab = i;
                                 _authSuccess = false;
                               }),
-                              style: MeayarTabStyle.pill,
+                              variant: MeayarTabStyle.pill,
                             ),
                             const SizedBox(height: 16.0),
 
