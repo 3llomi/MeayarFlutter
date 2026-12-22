@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 
 enum MeayarTagColor {
   primary,
@@ -136,7 +138,7 @@ class MeayarTag extends StatelessWidget {
     }
 
     Widget content = Container(
-      height: height,
+      constraints: BoxConstraints(minHeight: height),
       padding: padding,
       decoration: BoxDecoration(
         color: finalBg,
@@ -154,9 +156,13 @@ class MeayarTag extends StatelessWidget {
             ),
             const SizedBox(width: 4.0),
           ],
-          Text(
-            text,
-            style: textStyle.copyWith(color: finalFg),
+          Flexible(
+            child: Text(
+              text,
+              style: textStyle.copyWith(color: finalFg),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           if (trailing != null) ...[
             const SizedBox(width: 4.0),
@@ -170,11 +176,13 @@ class MeayarTag extends StatelessWidget {
     );
 
     if (onTap != null) {
-      return InkWell(
-        onTap: onTap,
-        borderRadius: const BorderRadius.all(Radius.circular(6.0)),
-        child: content,
-      );
+      return MeayarHitSlop(child: MeayarTapTarget(
+        child: Semantics(button: true, child: MeayarFocusRing(child: InkWell(
+          onTap: onTap,
+          borderRadius: const BorderRadius.all(Radius.circular(6.0)),
+          child: content,
+        ))),
+      ));
     }
 
     return content;

@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meayar_flutter/meayar.dart';
+import '../tr.dart';
+import '../high_contrast.dart';
 
 /// Official Syrian National Digital Identity Authentication Screen.
 class MeayarAuthScreen extends StatefulWidget {
@@ -16,7 +18,7 @@ class MeayarAuthScreen extends StatefulWidget {
 
 class _MeayarAuthScreenState extends State<MeayarAuthScreen> {
   int _selectedTab = 0;
-  final List<String> _authTabs = ['تسجيل الدخول', 'التحقق بالرمز (OTP)', 'حساب جديد'];
+  List<String> get _authTabs => [context.tr('تسجيل الدخول', 'Sign in'), context.tr('التحقق بالرمز (OTP)', 'OTP code'), context.tr('حساب جديد', 'New account')];
 
   String _nationalId = '01020034567';
   String _password = '';
@@ -25,7 +27,6 @@ class _MeayarAuthScreenState extends State<MeayarAuthScreen> {
   bool _rememberMe = true;
   bool _isLoading = false;
   bool _authSuccess = false;
-  bool _isHighContrast = false;
 
   @override
   Widget build(BuildContext context) {
@@ -45,8 +46,8 @@ class _MeayarAuthScreenState extends State<MeayarAuthScreen> {
             onFontScaleDecrease: () {},
             onFontScaleReset: () {},
             onFontScaleIncrease: () {},
-            isHighContrast: _isHighContrast,
-            onToggleHighContrast: (val) => setState(() => _isHighContrast = val),
+            isHighContrast: highContrast.value,
+            onToggleHighContrast: (val) => setState(() => highContrast.value = val),
           ),
 
           Expanded(
@@ -71,13 +72,13 @@ class _MeayarAuthScreenState extends State<MeayarAuthScreen> {
                       const SizedBox(height: 14.0),
 
                       Text(
-                        'بوابة الهوية الرقمية السورية الموحدة',
+                        context.tr('بوابة الهوية الرقمية السورية الموحدة', 'Syrian Unified Digital Identity Portal'),
                         style: typography.headingSm.copyWith(color: colors.textPrimary),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 4.0),
                       Text(
-                        'منظومة النفاذ الإلكتروني الموحد لكافة المعاملات والخدمات الحكومية',
+                        context.tr('منظومة النفاذ الإلكتروني الموحد لكافة المعاملات والخدمات الحكومية', 'Single sign-on for all government transactions and services'),
                         style: typography.textSm.copyWith(color: colors.textSecondary),
                         textAlign: TextAlign.center,
                       ),
@@ -95,7 +96,7 @@ class _MeayarAuthScreenState extends State<MeayarAuthScreen> {
                                 _selectedTab = i;
                                 _authSuccess = false;
                               }),
-                              style: MeayarTabStyle.pill,
+                              variant: MeayarTabStyle.pill,
                             ),
                             const SizedBox(height: 16.0),
 
@@ -115,11 +116,11 @@ class _MeayarAuthScreenState extends State<MeayarAuthScreen> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            'تم التحقق بنجاح',
+                                            context.tr('تم التحقق بنجاح', 'Verified'),
                                             style: typography.textSmBold.copyWith(color: colors.textSuccess),
                                           ),
                                           Text(
-                                            'أهلاً بك، تم تسجيل الدخول بنجاح إلى منظومة الهوية الرقمية.',
+                                            context.tr('أهلاً بك، تم تسجيل الدخول بنجاح إلى منظومة الهوية الرقمية.', 'Welcome. You are signed in to the digital identity system.'),
                                             style: typography.textXs.copyWith(color: colors.textSecondary),
                                           ),
                                         ],
@@ -130,25 +131,25 @@ class _MeayarAuthScreenState extends State<MeayarAuthScreen> {
                               ),
                               const SizedBox(height: 16.0),
                               MeayarButton(
-                                text: 'الانتقال إلى لوحة الخدمات',
+                                text: context.tr('الانتقال إلى لوحة الخدمات', 'Go to services'),
                                 size: MeayarButtonSize.lg,
                                 fullWidth: true,
                                 onPressed: widget.onLoginSuccess ?? () {},
                               ),
                             ] else if (_selectedTab == 0) ...[
                               MeayarTextField(
-                                label: 'الرقم الوطني الموحد (11 رقماً)',
+                                label: context.tr('الرقم الوطني الموحد (11 رقماً)', 'National number (11 digits)'),
                                 isMandatory: true,
                                 forceLtrContent: true,
                                 initialValue: _nationalId,
                                 onChanged: (v) => _nationalId = v,
                                 placeholder: '01xxxxxxxx',
-                                helperText: 'كما هو مدون في البطاقة الشخصية الصادرة عن السجل المدني',
+                                helperText: context.tr('كما هو مدون في البطاقة الشخصية الصادرة عن السجل المدني', 'As printed on your civil registry ID card'),
                                 leading: const Icon(MeayarIcons.user),
                               ),
                               const SizedBox(height: 16.0),
                               MeayarTextField(
-                                label: 'كلمة المرور الخاصة بالهوية',
+                                label: context.tr('كلمة المرور الخاصة بالهوية', 'Identity password'),
                                 isMandatory: true,
                                 obscureText: true,
                                 forceLtrContent: true,
@@ -164,14 +165,14 @@ class _MeayarAuthScreenState extends State<MeayarAuthScreen> {
                                   Flexible(
                                     child: MeayarCheckbox(
                                       value: _rememberMe,
-                                      label: 'تذكر هذا الجهاز',
+                                      label: context.tr('تذكر هذا الجهاز', 'Remember this device'),
                                       onChanged: (v) => setState(() => _rememberMe = v),
                                     ),
                                   ),
                                   InkWell(
                                     onTap: () {},
                                     child: Text(
-                                      'نسيت كلمة المرور؟',
+                                      context.tr('نسيت كلمة المرور؟', 'Forgot password?'),
                                       style: typography.textXsMedium.copyWith(color: colors.textBrand),
                                     ),
                                   ),
@@ -179,7 +180,7 @@ class _MeayarAuthScreenState extends State<MeayarAuthScreen> {
                               ),
                               const SizedBox(height: 20.0),
                               MeayarButton(
-                                text: 'تسجيل الدخول إلى البوابة',
+                                text: context.tr('تسجيل الدخول إلى البوابة', 'Sign in to the portal'),
                                 size: MeayarButtonSize.lg,
                                 fullWidth: true,
                                 loading: _isLoading,
@@ -197,12 +198,12 @@ class _MeayarAuthScreenState extends State<MeayarAuthScreen> {
                               ),
                             ] else if (_selectedTab == 1) ...[
                               Text(
-                                'أدخل رمز التحقق المرسل عبر رسالة SMS إلى هاتفك المسجل لدى المنظومة:',
+                                context.tr('أدخل رمز التحقق المرسل عبر رسالة SMS إلى هاتفك المسجل لدى المنظومة:', 'Enter the verification code sent by SMS to your registered phone:'),
                                 style: typography.textSm.copyWith(color: colors.textSecondary),
                               ),
                               const SizedBox(height: 14.0),
                               MeayarTextField(
-                                label: 'رقم الهاتف المحمول',
+                                label: context.tr('رقم الهاتف المحمول', 'Mobile number'),
                                 isMandatory: true,
                                 forceLtrContent: true,
                                 initialValue: _phoneNumber,
@@ -219,21 +220,21 @@ class _MeayarAuthScreenState extends State<MeayarAuthScreen> {
                               ),
                               const SizedBox(height: 20.0),
                               MeayarButton(
-                                text: 'تأكيد الرمز والدخول',
+                                text: context.tr('تأكيد الرمز والدخول', 'Verify and sign in'),
                                 size: MeayarButtonSize.lg,
                                 fullWidth: true,
                                 onPressed: () => setState(() => _authSuccess = true),
                               ),
                             ] else ...[
                               MeayarTextField(
-                                label: 'الاسم الثلاثي',
+                                label: context.tr('الاسم الثلاثي', 'Full name'),
                                 isMandatory: true,
-                                placeholder: 'حمزة الخطيب',
+                                placeholder: context.tr('حمزة الخطيب', 'Hamza Al-Khatib'),
                                 leading: const Icon(MeayarIcons.user),
                               ),
                               const SizedBox(height: 14.0),
                               MeayarTextField(
-                                label: 'الرقم الوطني',
+                                label: context.tr('الرقم الوطني', 'National number'),
                                 isMandatory: true,
                                 forceLtrContent: true,
                                 placeholder: '01xxxxxxxx',
@@ -241,7 +242,7 @@ class _MeayarAuthScreenState extends State<MeayarAuthScreen> {
                               ),
                               const SizedBox(height: 14.0),
                               MeayarTextField(
-                                label: 'رقم الهاتف',
+                                label: context.tr('رقم الهاتف', 'Phone number'),
                                 isMandatory: true,
                                 forceLtrContent: true,
                                 placeholder: '09xxxxxxxx',
@@ -249,7 +250,7 @@ class _MeayarAuthScreenState extends State<MeayarAuthScreen> {
                               ),
                               const SizedBox(height: 20.0),
                               MeayarButton(
-                                text: 'إنشاء حساب جديد',
+                                text: context.tr('إنشاء حساب جديد', 'Create account'),
                                 size: MeayarButtonSize.lg,
                                 fullWidth: true,
                                 onPressed: () => setState(() => _authSuccess = true),

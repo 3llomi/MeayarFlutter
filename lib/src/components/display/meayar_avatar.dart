@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/localization/meayar_localizations.dart';
 
 enum MeayarAvatarSize {
   xs(24.0, 6.0),
@@ -99,22 +100,33 @@ class MeayarAvatar extends StatelessWidget {
       );
     }
 
-    if (status == null) return avatarContent;
+    if (status == null) {
+      return Semantics(label: name, image: true, child: ExcludeSemantics(child: avatarContent));
+    }
 
     Color statusColor;
+    String statusLabel;
+    final loc = MeayarLocalizations.of(context);
     switch (status!) {
       case MeayarPresenceStatus.online:
         statusColor = colors.tagGreenText;
+        statusLabel = loc.onlineLabel;
         break;
       case MeayarPresenceStatus.busy:
         statusColor = colors.textError;
+        statusLabel = loc.busyLabel;
         break;
       case MeayarPresenceStatus.offline:
         statusColor = colors.textDisabled;
+        statusLabel = loc.offlineLabel;
         break;
     }
 
-    return Stack(
+    return Semantics(
+      label: '$name, $statusLabel',
+      image: true,
+      excludeSemantics: true,
+      child: Stack(
       clipBehavior: Clip.none,
       children: [
         avatarContent,
@@ -132,7 +144,7 @@ class MeayarAvatar extends StatelessWidget {
           ),
         ),
       ],
-    );
+    ));
   }
 }
 

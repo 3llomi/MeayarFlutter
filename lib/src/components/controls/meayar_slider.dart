@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/theme/meayar_theme.dart';
 
 /// Official MEAYAR Slider styled with Syrian brand tokens.
@@ -30,7 +30,7 @@ class MeayarSlider extends StatelessWidget {
     return SliderTheme(
       data: SliderTheme.of(context).copyWith(
         activeTrackColor: colors.backgroundBrand,
-        inactiveTrackColor: colors.backgroundMuted,
+        inactiveTrackColor: colors.borderDefault,
         thumbColor: colors.backgroundBrand,
         overlayColor: colors.backgroundBrand.withValues(alpha: 0.12),
         disabledActiveTrackColor: colors.backgroundDisabled,

@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/icons/meayar_icons.dart';
+import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
 import '../buttons/meayar_button.dart';
 
 /// Official MEAYAR Document Card component.
@@ -11,12 +13,16 @@ class MeayarDocumentCard extends StatelessWidget {
     required this.fileType,
     required this.fileSize,
     required this.onDownload,
+    this.downloadText,
   });
 
   final String title;
   final String fileType;
   final String fileSize;
   final VoidCallback onDownload;
+
+  /// Defaults to [MeayarLocalizations.documentDownload].
+  final String? downloadText;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +68,7 @@ class MeayarDocumentCard extends StatelessWidget {
           ),
           const SizedBox(width: 8.0),
           MeayarButton(
-            text: 'تحميل',
+            text: downloadText ?? MeayarLocalizations.of(context).documentDownload,
             onPressed: onDownload,
             variant: MeayarButtonVariant.outlined,
             size: MeayarButtonSize.sm,
@@ -79,9 +85,19 @@ class MeayarPageFeedback extends StatefulWidget {
   const MeayarPageFeedback({
     super.key,
     this.onSubmitted,
+    this.question,
+    this.thanksMessage,
+    this.yesText,
+    this.noText,
   });
 
   final ValueChanged<bool>? onSubmitted;
+
+  /// Texts left null come from [MeayarLocalizations].
+  final String? question;
+  final String? thanksMessage;
+  final String? yesText;
+  final String? noText;
 
   @override
   State<MeayarPageFeedback> createState() => _MeayarPageFeedbackState();
@@ -95,8 +111,9 @@ class _MeayarPageFeedbackState extends State<MeayarPageFeedback> {
     final meayar = context.meayar;
     final colors = meayar.colors;
     final typography = meayar.typography;
+    final loc = MeayarLocalizations.of(context);
 
-    return Container(
+    return MeayarHitHost(child: Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
@@ -116,26 +133,31 @@ class _MeayarPageFeedbackState extends State<MeayarPageFeedback> {
                     size: 20.0,
                   ),
                   const SizedBox(width: 8.0),
-                  Text(
-                    'شكراً لمشاركتنا رأيك القيّم لتحسين خدماتنا!',
-                    style: typography.textSmMedium.copyWith(color: colors.textPrimary),
-                    textAlign: TextAlign.center,
+                  Flexible(
+                    child: Text(
+                      widget.thanksMessage ?? loc.feedbackThanks,
+                      style: typography.textSmMedium.copyWith(color: colors.textPrimary),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ],
               ),
             )
-          : Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          : Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8.0,
+              runSpacing: 8.0,
               children: [
                 Text(
-                  'هل كانت هذه الصفحة مفيدة؟',
+                  widget.question ?? loc.feedbackQuestion,
                   style: typography.textSmMedium.copyWith(color: colors.textPrimary),
                 ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     MeayarButton(
-                      text: 'نعم 👍',
+                      text: widget.yesText ?? loc.feedbackYes,
                       onPressed: () {
                         setState(() => _submitted = true);
                         widget.onSubmitted?.call(true);
@@ -145,7 +167,7 @@ class _MeayarPageFeedbackState extends State<MeayarPageFeedback> {
                     ),
                     const SizedBox(width: 8.0),
                     MeayarButton(
-                      text: 'لا',
+                      text: widget.noText ?? loc.feedbackNo,
                       onPressed: () {
                         setState(() => _submitted = true);
                         widget.onSubmitted?.call(false);
@@ -157,6 +179,6 @@ class _MeayarPageFeedbackState extends State<MeayarPageFeedback> {
                 ),
               ],
             ),
-    );
+    ));
   }
 }

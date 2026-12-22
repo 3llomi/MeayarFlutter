@@ -1,25 +1,30 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_colors.dart';
 import '../../core/theme/meayar_theme.dart';
 
 /// Official Syrian State Identity Banner ("الجمهورية العربية السورية — بوابة الخدمات الرقمية").
 /// Displayed at the very top of digital public portals.
-/// Keeps authentic Syrian State Identity in Arabic by default.
+/// Texts follow the app language through [MeayarLocalizations].
 class MeayarOfficialBanner extends StatelessWidget {
   const MeayarOfficialBanner({
     super.key,
-    this.title = 'الجمهورية العربية السورية',
-    this.subtitle = 'بوابة الخدمات الرقمية الموحدة',
+    this.title,
+    this.subtitle,
   });
 
-  final String title;
-  final String subtitle;
+  /// Defaults to [MeayarLocalizations.officialBannerTitle].
+  final String? title;
+
+  /// Defaults to [MeayarLocalizations.officialBannerSubtitle].
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
     final meayar = context.meayar;
     final colors = meayar.colors;
     final typography = meayar.typography;
+    final loc = MeayarLocalizations.of(context);
 
     return Container(
       width: double.infinity,
@@ -40,9 +45,12 @@ class MeayarOfficialBanner extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8.0),
-          Text(
-            '$title • $subtitle',
-            style: typography.text2xsMedium.copyWith(color: colors.textInverse),
+          Flexible(
+            child: Text(
+              '${title ?? loc.officialBannerTitle} • ${subtitle ?? loc.officialBannerSubtitle}',
+              style: typography.text2xsMedium.copyWith(color: colors.textInverse),
+              textAlign: TextAlign.center,
+            ),
           ),
           const SizedBox(width: 8.0),
           Container(
