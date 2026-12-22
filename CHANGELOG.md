@@ -68,6 +68,10 @@
 * Keyboard access with the official focus ring; the modal drawer traps focus and closes on Escape.
 * Skeletons stop pulsing under reduced motion; OTP offers one-time-code autofill.
 
+### Tests
+
+* Behaviour tests (RTL and LTR) for components that had none or few: button groups, slider, breadcrumbs, accordion, tabs, dividers, cards, tags, indicators, rating, controls and snackbars.
+
 ## 1.0.0
 
 * Initial release of MEAYAR Flutter Design System.
