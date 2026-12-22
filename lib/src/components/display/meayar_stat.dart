@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/utils/content_direction.dart';
 import 'meayar_tag.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 
 /// Official MEAYAR Stat Card for dashboards, KPIs, and metrics.
 class MeayarStatCard extends StatelessWidget {
@@ -78,11 +80,14 @@ class MeayarStatCard extends StatelessWidget {
               ),
               if (delta != null) ...[
                 const SizedBox(width: 6.0),
-                MeayarTag(
-                  text: delta!,
-                  color: isPositiveDelta ? MeayarTagColor.green : MeayarTagColor.red,
-                  hierarchy: MeayarTagHierarchy.secondary,
-                  size: MeayarTagSize.small,
+                Directionality(
+                  textDirection: contentDirection(delta!),
+                  child: MeayarTag(
+                    text: delta!,
+                    color: isPositiveDelta ? MeayarTagColor.green : MeayarTagColor.red,
+                    hierarchy: MeayarTagHierarchy.secondary,
+                    size: MeayarTagSize.small,
+                  ),
                 ),
               ],
             ],
@@ -101,11 +106,11 @@ class MeayarStatCard extends StatelessWidget {
     );
 
     if (onTap != null) {
-      content = InkWell(
+      content = MeayarFocusRing(inset: true, borderRadius: meayar.shapes.medium, child: InkWell(
         onTap: onTap,
         borderRadius: meayar.shapes.medium,
         child: content,
-      );
+      ));
     }
 
     return Material(

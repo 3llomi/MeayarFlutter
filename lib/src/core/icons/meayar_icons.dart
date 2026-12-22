@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Official Iconography for the MEAYAR Design System.
 /// Uses Flutter Material Rounded icon data mapped to Syrian UI concepts.
@@ -25,6 +25,8 @@ class MeayarIcons {
   static const IconData upload = Icons.file_upload_rounded;
   static const IconData download = Icons.download_rounded;
   static const IconData edit = Icons.edit_rounded;
+  static const IconData externalLink = Icons.open_in_new_rounded;
+  static const IconData language = Icons.language_rounded;
 
   // Status & Feedback
   static const IconData info = Icons.info_rounded;

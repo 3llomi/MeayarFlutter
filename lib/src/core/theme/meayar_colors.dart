@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// MEAYAR (معيار) Raw Syrian State Identity Primitives.
 class MeayarPrimitives {
@@ -34,6 +34,7 @@ class MeayarPrimitives {
   static const Color blue600 = Color(0xFF167BD9);
   static const Color blue400 = Color(0xFF2697FF);
   static const Color blue50 = Color(0xFFEBF5FF);
+  static const Color yellow400 = Color(0xFFFFA800);
 
   static const Color neutral900 = Color(0xFF0D0D12);
   static const Color neutral800 = Color(0xFF1A1B25);
@@ -224,10 +225,10 @@ class MeayarColors {
     tagRedText: Color(0xFFCC2A1E),
     tagYellowBackground: Color(0xFFFAE9C8),
     tagYellowText: Color(0xFF4A3204),
-    tagGoldBackground: Color(0xFFE3DBC9),
+    tagGoldBackground: Color(0xFFF1EDE4),
     tagGoldText: Color(0xFF706649),
     tagBlueBackground: Color(0xFFEBF5FF),
-    tagBlueText: Color(0xFF167BD9),
+    tagBlueText: Color(0xFF1266B2),
     tagGrayBackground: Color(0xFFECEFF3),
     tagGrayText: Color(0xFF36394A),
 
@@ -291,6 +292,113 @@ class MeayarColors {
 
     isDark: true,
   );
+
+  /// Returns a copy with the given tokens replaced.
+  MeayarColors copyWith({
+    Color? textPrimary,
+    Color? textSecondary,
+    Color? textTertiary,
+    Color? textDisabled,
+    Color? textInverse,
+    Color? textBrand,
+    Color? textError,
+    Color? textSuccess,
+    Color? textWarning,
+    Color? textInfo,
+    Color? backgroundPage,
+    Color? backgroundSurface,
+    Color? backgroundSubtle,
+    Color? backgroundMuted,
+    Color? backgroundInverse,
+    Color? backgroundDisabled,
+    Color? backgroundBrand,
+    Color? backgroundBrandHover,
+    Color? backgroundBrandSubtle,
+    Color? backgroundError,
+    Color? backgroundErrorSubtle,
+    Color? backgroundSuccessSubtle,
+    Color? backgroundWarningSubtle,
+    Color? backgroundInfoSubtle,
+    Color? borderDefault,
+    Color? borderSubtle,
+    Color? borderStrong,
+    Color? borderBrand,
+    Color? borderError,
+    Color? borderFocus,
+    Color? iconPrimary,
+    Color? iconSecondary,
+    Color? iconDisabled,
+    Color? iconBrand,
+    Color? iconInverse,
+    Color? tagPrimaryBackground,
+    Color? tagPrimaryText,
+    Color? tagGreenBackground,
+    Color? tagGreenText,
+    Color? tagRedBackground,
+    Color? tagRedText,
+    Color? tagYellowBackground,
+    Color? tagYellowText,
+    Color? tagGoldBackground,
+    Color? tagGoldText,
+    Color? tagBlueBackground,
+    Color? tagBlueText,
+    Color? tagGrayBackground,
+    Color? tagGrayText,
+    bool? isDark,
+  }) {
+    return MeayarColors(
+      textPrimary: textPrimary ?? this.textPrimary,
+      textSecondary: textSecondary ?? this.textSecondary,
+      textTertiary: textTertiary ?? this.textTertiary,
+      textDisabled: textDisabled ?? this.textDisabled,
+      textInverse: textInverse ?? this.textInverse,
+      textBrand: textBrand ?? this.textBrand,
+      textError: textError ?? this.textError,
+      textSuccess: textSuccess ?? this.textSuccess,
+      textWarning: textWarning ?? this.textWarning,
+      textInfo: textInfo ?? this.textInfo,
+      backgroundPage: backgroundPage ?? this.backgroundPage,
+      backgroundSurface: backgroundSurface ?? this.backgroundSurface,
+      backgroundSubtle: backgroundSubtle ?? this.backgroundSubtle,
+      backgroundMuted: backgroundMuted ?? this.backgroundMuted,
+      backgroundInverse: backgroundInverse ?? this.backgroundInverse,
+      backgroundDisabled: backgroundDisabled ?? this.backgroundDisabled,
+      backgroundBrand: backgroundBrand ?? this.backgroundBrand,
+      backgroundBrandHover: backgroundBrandHover ?? this.backgroundBrandHover,
+      backgroundBrandSubtle: backgroundBrandSubtle ?? this.backgroundBrandSubtle,
+      backgroundError: backgroundError ?? this.backgroundError,
+      backgroundErrorSubtle: backgroundErrorSubtle ?? this.backgroundErrorSubtle,
+      backgroundSuccessSubtle: backgroundSuccessSubtle ?? this.backgroundSuccessSubtle,
+      backgroundWarningSubtle: backgroundWarningSubtle ?? this.backgroundWarningSubtle,
+      backgroundInfoSubtle: backgroundInfoSubtle ?? this.backgroundInfoSubtle,
+      borderDefault: borderDefault ?? this.borderDefault,
+      borderSubtle: borderSubtle ?? this.borderSubtle,
+      borderStrong: borderStrong ?? this.borderStrong,
+      borderBrand: borderBrand ?? this.borderBrand,
+      borderError: borderError ?? this.borderError,
+      borderFocus: borderFocus ?? this.borderFocus,
+      iconPrimary: iconPrimary ?? this.iconPrimary,
+      iconSecondary: iconSecondary ?? this.iconSecondary,
+      iconDisabled: iconDisabled ?? this.iconDisabled,
+      iconBrand: iconBrand ?? this.iconBrand,
+      iconInverse: iconInverse ?? this.iconInverse,
+      tagPrimaryBackground: tagPrimaryBackground ?? this.tagPrimaryBackground,
+      tagPrimaryText: tagPrimaryText ?? this.tagPrimaryText,
+      tagGreenBackground: tagGreenBackground ?? this.tagGreenBackground,
+      tagGreenText: tagGreenText ?? this.tagGreenText,
+      tagRedBackground: tagRedBackground ?? this.tagRedBackground,
+      tagRedText: tagRedText ?? this.tagRedText,
+      tagYellowBackground: tagYellowBackground ?? this.tagYellowBackground,
+      tagYellowText: tagYellowText ?? this.tagYellowText,
+      tagGoldBackground: tagGoldBackground ?? this.tagGoldBackground,
+      tagGoldText: tagGoldText ?? this.tagGoldText,
+      tagBlueBackground: tagBlueBackground ?? this.tagBlueBackground,
+      tagBlueText: tagBlueText ?? this.tagBlueText,
+      tagGrayBackground: tagGrayBackground ?? this.tagGrayBackground,
+      tagGrayText: tagGrayText ?? this.tagGrayText,
+      isDark: isDark ?? this.isDark,
+    );
+  }
 
   MeayarColors lerp(MeayarColors? other, double t) {
     if (other == null) return this;

@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 export 'meayar_pagination.dart';
 
 /// Official MEAYAR Breadcrumb navigation trail.
@@ -32,7 +34,7 @@ class MeayarBreadcrumbs extends StatelessWidget {
           return Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              InkWell(
+              MeayarTapTarget(child: MeayarFocusRing(borderRadius: meayar.shapes.extraSmall, child: InkWell(
                 onTap: isLast ? null : () => onItemClick(index),
                 borderRadius: meayar.shapes.extraSmall,
                 child: Padding(
@@ -44,7 +46,7 @@ class MeayarBreadcrumbs extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
+              ))),
               if (!isLast) ...[
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4.0),
