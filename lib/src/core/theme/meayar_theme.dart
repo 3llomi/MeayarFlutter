@@ -39,14 +39,15 @@ class MeayarTheme extends StatelessWidget {
     Brightness brightness = Brightness.light,
     MeayarThemeData? meayarData,
   }) {
-    final isDark = brightness == Brightness.dark;
+    // Explicit data decides the brightness, so dark tokens never build a light theme.
+    final isDark = meayarData?.isDark ?? brightness == Brightness.dark;
     final meayar = meayarData ?? (isDark ? MeayarThemeData.dark : MeayarThemeData.light);
     final colors = meayar.colors;
     final typography = meayar.typography;
     final shapes = meayar.shapes;
 
     final colorScheme = ColorScheme(
-      brightness: brightness,
+      brightness: isDark ? Brightness.dark : Brightness.light,
       primary: colors.backgroundBrand,
       onPrimary: colors.textInverse,
       primaryContainer: colors.backgroundBrandSubtle,
@@ -56,9 +57,13 @@ class MeayarTheme extends StatelessWidget {
       secondaryContainer: colors.backgroundBrandSubtle,
       onSecondaryContainer: colors.textBrand,
       tertiary: MeayarPrimitives.syrianGold500,
-      onTertiary: colors.textInverse,
+      onTertiary: MeayarPrimitives.neutral900,
       surface: colors.backgroundSurface,
       onSurface: colors.textPrimary,
+      onSurfaceVariant: colors.textSecondary,
+      inverseSurface: colors.backgroundInverse,
+      onInverseSurface: colors.textInverse,
+      inversePrimary: (isDark ? MeayarColors.light : MeayarColors.dark).textBrand,
       surfaceContainerLowest: colors.backgroundPage,
       surfaceContainerLow: colors.backgroundSubtle,
       surfaceContainer: colors.backgroundSurface,
@@ -76,7 +81,7 @@ class MeayarTheme extends StatelessWidget {
 
     return ThemeData(
       useMaterial3: true,
-      brightness: brightness,
+      brightness: colorScheme.brightness,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: colors.backgroundPage,
       fontFamily: typography.fontFamily,
@@ -149,7 +154,7 @@ class MeayarTheme extends StatelessWidget {
         filled: true,
         fillColor: colors.backgroundSubtle,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 12.0),
-        hintStyle: typography.textSm.copyWith(color: colors.textDisabled),
+        hintStyle: typography.textSm.copyWith(color: colors.textTertiary),
         labelStyle: typography.textSmMedium.copyWith(color: colors.textSecondary),
         helperStyle: typography.textXs.copyWith(color: colors.textTertiary),
         errorStyle: typography.textXs.copyWith(color: colors.textError),
@@ -201,7 +206,7 @@ class MeayarTheme extends StatelessWidget {
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) return colors.backgroundDisabled;
           if (states.contains(WidgetState.selected)) return colors.backgroundBrand;
-          return colors.backgroundMuted;
+          return isDark ? colors.borderStrong : colors.borderDefault;
         }),
       ),
 

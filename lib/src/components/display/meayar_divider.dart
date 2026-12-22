@@ -33,17 +33,29 @@ class MeayarDivider extends StatelessWidget {
 
     return Padding(
       padding: margin,
-      child: Row(
+      // The label takes its own width, at most 70%; the lines share the rest.
+      child: Table(
+        columnWidths: const {
+          1: MinColumnWidth(IntrinsicColumnWidth(), FractionColumnWidth(0.7)),
+        },
+        defaultVerticalAlignment: TableCellVerticalAlignment.middle,
         children: [
-          Expanded(child: Container(height: thickness, color: resolvedColor)),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12.0),
-            child: Text(
-              label!,
-              style: meayar.typography.textXs.copyWith(color: meayar.colors.textTertiary),
-            ),
+          TableRow(
+            children: [
+              Container(height: thickness, color: resolvedColor),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                child: Text(
+                  label!,
+                  style: meayar.typography.textXs.copyWith(color: meayar.colors.textTertiary),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Container(height: thickness, color: resolvedColor),
+            ],
           ),
-          Expanded(child: Container(height: thickness, color: resolvedColor)),
         ],
       ),
     );

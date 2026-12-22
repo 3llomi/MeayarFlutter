@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
+import '../../core/localization/meayar_localizations.dart';
 
 /// Button visual style variants for [MeayarButton].
 enum MeayarButtonVariant {
@@ -195,15 +198,16 @@ class MeayarButton extends StatelessWidget {
 
     final Widget content;
     if (loading) {
-      content = Center(
-        child: SizedBox(
+      content = Semantics(
+        label: text ?? MeayarLocalizations.of(context).loadingLabel,
+        child: Center(heightFactor: 1.0, child: SizedBox(
           width: specs.iconSize,
           height: specs.iconSize,
           child: CircularProgressIndicator(
             strokeWidth: 2.0,
             valueColor: AlwaysStoppedAnimation<Color>(fg),
           ),
-        ),
+        )),
       );
     } else {
       content = Row(
@@ -224,11 +228,14 @@ class MeayarButton extends StatelessWidget {
               child: DefaultTextStyle(style: textStyle.copyWith(color: fg), child: child!),
             )
           else if (text != null)
-            Text(
-              text!,
-              style: textStyle.copyWith(color: fg),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            Flexible(
+              child: Text(
+                text!,
+                style: textStyle.copyWith(color: fg),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           if (trailing != null) ...[
             SizedBox(width: specs.iconGap),
@@ -241,7 +248,7 @@ class MeayarButton extends StatelessWidget {
       );
     }
 
-    Widget button = Material(
+    Widget button = MeayarTapTarget(child: MeayarFocusRing(borderRadius: borderRadius ?? specs.borderRadius, child: Material(
       color: bg,
       shape: resolvedShape,
       clipBehavior: Clip.antiAlias,
@@ -251,21 +258,25 @@ class MeayarButton extends StatelessWidget {
         splashColor: fg.withValues(alpha: 0.12),
         highlightColor: fg.withValues(alpha: 0.08),
         child: Container(
-          height: specs.height,
-          padding: padding ?? EdgeInsets.symmetric(horizontal: specs.horizontalPadding),
+          // A custom child may expand to fill (Center), so it keeps the fixed height.
+          height: child != null && !loading ? specs.height : null,
+          constraints: BoxConstraints(minHeight: specs.height),
+          padding: padding ?? EdgeInsets.symmetric(horizontal: specs.horizontalPadding, vertical: 2.0),
           child: content,
         ),
       ),
-    );
+    )));
 
     if (fullWidth) {
       button = SizedBox(width: double.infinity, child: button);
     }
 
-    return Semantics(
+    final semantics = Semantics(
       button: true,
       enabled: isInteractive,
       child: button,
     );
+    // Outermost, so an app bar Row can forward taps in the margin.
+    return MeayarHitSlop(child: semantics);
   }
 }

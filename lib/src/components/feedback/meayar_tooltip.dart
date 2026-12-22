@@ -1,21 +1,25 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../core/theme/meayar_theme.dart';
 
+import '../../core/widgets/meayar_tap_target.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 /// Official MEAYAR Tooltip component.
 /// Can be rendered as a standalone visual bubble (`text` + optional `icon`),
 /// or as an interactive wrapper around a `child` widget with hover/long-press behavior.
 class MeayarTooltip extends StatelessWidget {
   const MeayarTooltip({
     super.key,
-    this.text,
+    @Deprecated('Use message instead.') this.text,
     this.message,
     this.icon,
     this.child,
     this.backgroundColor,
     this.contentColor,
     this.waitDuration = const Duration(milliseconds: 500),
-  }) : assert(text != null || message != null, 'Either text or message must be provided');
+  }) : assert(text != null || message != null, 'message must be provided');
 
+  @Deprecated('Use message instead.')
   final String? text;
   final String? message;
   final IconData? icon;
@@ -35,6 +39,9 @@ class MeayarTooltip extends StatelessWidget {
     final bg = backgroundColor ?? colors.backgroundInverse;
     final fg = contentColor ?? colors.textInverse;
 
+    // Official web tooltip is at most 320 wide; long text wraps.
+    const maxWidth = BoxConstraints(maxWidth: 320.0);
+
     final bubble = Material(
       color: bg,
       borderRadius: BorderRadius.circular(6.0),
@@ -49,9 +56,11 @@ class MeayarTooltip extends StatelessWidget {
               Icon(icon, size: 14.0, color: fg),
               const SizedBox(width: 6.0),
             ],
-            Text(
-              _effectiveText,
-              style: typography.textXsMedium.copyWith(color: fg),
+            Flexible(
+              child: Text(
+                _effectiveText,
+                style: typography.textXsMedium.copyWith(color: fg),
+              ),
             ),
           ],
         ),
@@ -59,11 +68,12 @@ class MeayarTooltip extends StatelessWidget {
     );
 
     if (child == null) {
-      return bubble;
+      return ConstrainedBox(constraints: maxWidth, child: bubble);
     }
 
     return Tooltip(
       message: _effectiveText,
+      constraints: maxWidth.copyWith(minHeight: 32.0),
       waitDuration: waitDuration,
       padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
       decoration: BoxDecoration(
@@ -112,31 +122,29 @@ class _MeayarTooltipBoxState extends State<MeayarTooltipBox> {
     final renderBox = context.findRenderObject() as RenderBox?;
     if (renderBox == null) return;
 
-    final offset = renderBox.localToGlobal(Offset.zero);
-    final screenSize = MediaQuery.of(context).size;
-    final top = (offset.dy - 38.0).clamp(8.0, screenSize.height - 40.0);
-    final left = offset.dx.clamp(8.0, (screenSize.width - 200.0).clamp(8.0, double.infinity));
+    final overlay = Overlay.of(context);
+    final anchor = renderBox.localToGlobal(Offset.zero, ancestor: overlay.context.findRenderObject()) &
+        renderBox.size;
 
     _overlayEntry = OverlayEntry(
       builder: (context) => Listener(
         behavior: HitTestBehavior.translucent,
         onPointerDown: (_) => _hideTooltip(),
-        child: Stack(
-          children: [
-            Positioned(
-              left: left,
-              top: top,
-              child: MeayarTooltip(
-                text: widget.tooltipText,
-                icon: widget.icon,
-              ),
-            ),
-          ],
+        child: CustomSingleChildLayout(
+          delegate: _TooltipPosition(
+            anchor,
+            // 8 px margin, inside notches and above the keyboard.
+            MediaQuery.paddingOf(context) + MediaQuery.viewInsetsOf(context) + const EdgeInsets.all(8.0),
+          ),
+          child: MeayarTooltip(
+            message: widget.tooltipText,
+            icon: widget.icon,
+          ),
         ),
       ),
     );
 
-    Overlay.of(context).insert(_overlayEntry!);
+    overlay.insert(_overlayEntry!);
   }
 
   void _hideTooltip() {
@@ -152,9 +160,47 @@ class _MeayarTooltipBoxState extends State<MeayarTooltipBox> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _showTooltip,
-      child: widget.child,
+    return MeayarHitSlop(
+      child: Semantics(
+        button: true,
+        tooltip: widget.tooltipText,
+        child: MeayarTapTarget(
+          child: MeayarFocusRing(
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(onTap: _showTooltip, child: widget.child),
+            ),
+          ),
+        ),
+      ),
     );
   }
+}
+
+/// Centred above the anchor, below it when there is no room, kept on screen.
+class _TooltipPosition extends SingleChildLayoutDelegate {
+  _TooltipPosition(this.anchor, this.margin);
+
+  /// Official web tooltip offset.
+  static const _offset = 10.0;
+
+  final Rect anchor;
+  final EdgeInsets margin;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.deflate(margin).loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final maxX = size.width - margin.right - childSize.width;
+    final maxY = size.height - margin.bottom - childSize.height;
+    final x = math.max(margin.left, math.min(anchor.center.dx - childSize.width / 2, maxX));
+    final above = anchor.top - _offset - childSize.height;
+    final y = above >= margin.top ? above : math.min(anchor.bottom + _offset, maxY);
+    return Offset(x, y);
+  }
+
+  @override
+  bool shouldRelayout(_TooltipPosition old) => anchor != old.anchor || margin != old.margin;
 }
