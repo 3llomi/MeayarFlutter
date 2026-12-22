@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/theme/meayar_theme.dart';
 
 /// Official MEAYAR Divider supporting horizontal, vertical, and labeled separators.

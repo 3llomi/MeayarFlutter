@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// MEAYAR Official Typography Foundation.
 /// Powered by Qomra Arabic font family.

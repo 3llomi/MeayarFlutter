@@ -9,6 +9,8 @@
 
 ### Behaviour changes
 
+* **Breaking:** requires Flutter 3.47 or newer (Dart 3.13).
+* **Breaking:** the library now uses [`material_ui`](https://pub.dev/packages/material_ui) instead of `package:flutter/material.dart`. Apps should migrate too: `dart fix --apply --code=migrate_design_widgets`, then set `localizationsDelegates` to `[MeayarLocalizations.delegate, ...GlobalMaterialLocalizations.delegates]` from `material_ui`. Apps still on `flutter/material.dart` get a `ThemeData` type error from `MeayarTheme.createThemeData`, and library widgets do not see their `Theme`, `Scaffold` or localizations. See the [migration guide](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui).
 * Some displayed Hijri dates change by a day or two: Umm al-Qura is now used for AH 1300-1600.
 * `customWeekdayLabels` are ordered Sunday to Saturday and stay on their day. Lists written in display order must be reordered.
 * Apps that do not list `ar` in `supportedLocales` resolve to English and now get English texts.

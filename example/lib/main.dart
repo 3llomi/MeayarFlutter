@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'catalog/catalog_screen.dart';
 import 'high_contrast.dart';
 import 'catalog/foundations_screen.dart';
@@ -37,9 +36,7 @@ class _MeayarAppState extends State<MeayarApp> {
       ],
       localizationsDelegates: const [
         MeayarLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ],
 
       // Dual compatibility: Material 3 Themes bridged directly to Syrian identity tokens

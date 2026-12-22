@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meayar_flutter/meayar.dart';
 import '../tr.dart';
 import '../high_contrast.dart';
