@@ -122,10 +122,74 @@ class FoundationsScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 16.0),
+          MeayarCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.tr('الأيقونات السورية', 'Syria icons'),
+                  style: typography.heading2xs.copyWith(color: colors.textPrimary),
+                ),
+                const SizedBox(height: 4.0),
+                Text(
+                  context.tr('الشعار والعلم للهوية الرسمية وليسا للزينة.', 'The logo and flag are for official identity, not decoration.'),
+                  style: typography.textSm.copyWith(color: colors.textSecondary),
+                ),
+                const SizedBox(height: 12.0),
+                Wrap(
+                  spacing: 16.0,
+                  runSpacing: 16.0,
+                  children: [
+                    for (final (ar, en, line, fill) in _syriaIcons)
+                      SizedBox(
+                        width: 96.0,
+                        child: Column(
+                          children: [
+                            IconTheme.merge(
+                              data: IconThemeData(size: 32.0, color: colors.textPrimary),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(line, semanticLabel: context.tr(ar, en)),
+                                  const SizedBox(width: 8.0),
+                                  Icon(fill),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 4.0),
+                            Text(context.tr(ar, en), textAlign: TextAlign.center, style: typography.textXs.copyWith(color: colors.textSecondary)),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ],
       );
   }
 }
+
+const _syriaIcons = [
+  ('الشعار', 'Logo', MeayarSyriaIcons.logo, MeayarSyriaIcons.logoFill),
+  ('العلم', 'Flag', MeayarSyriaIcons.flag, MeayarSyriaIcons.flagFill),
+  ('دمشق', 'Damascus', MeayarSyriaIcons.damascus, MeayarSyriaIcons.damascusFill),
+  ('ريف دمشق', 'Rif Dimashq', MeayarSyriaIcons.rifDimashq, MeayarSyriaIcons.rifDimashqFill),
+  ('حلب', 'Aleppo', MeayarSyriaIcons.aleppo, MeayarSyriaIcons.aleppoFill),
+  ('حمص', 'Homs', MeayarSyriaIcons.homs, MeayarSyriaIcons.homsFill),
+  ('حماة', 'Hama', MeayarSyriaIcons.hama, MeayarSyriaIcons.hamaFill),
+  ('اللاذقية', 'Latakia', MeayarSyriaIcons.latakia, MeayarSyriaIcons.latakiaFill),
+  ('طرطوس', 'Tartus', MeayarSyriaIcons.tartus, MeayarSyriaIcons.tartusFill),
+  ('إدلب', 'Idlib', MeayarSyriaIcons.idlib, MeayarSyriaIcons.idlibFill),
+  ('الرقة', 'Al-Raqqah', MeayarSyriaIcons.alRaqqah, MeayarSyriaIcons.alRaqqahFill),
+  ('دير الزور', 'Deir ez-Zor', MeayarSyriaIcons.deirEzZor, MeayarSyriaIcons.deirEzZorFill),
+  ('الحسكة', 'Al-Hasakah', MeayarSyriaIcons.alHasakah, MeayarSyriaIcons.alHasakahFill),
+  ('درعا', 'Daraa', MeayarSyriaIcons.daraa, MeayarSyriaIcons.daraaFill),
+  ('السويداء', 'Al-Suwayda', MeayarSyriaIcons.alSuwayda, MeayarSyriaIcons.alSuwaydaFill),
+  ('القنيطرة', 'Al-Quneitra', MeayarSyriaIcons.alQuneitra, MeayarSyriaIcons.alQuneitraFill),
+];
 
 class _ColorSwatch extends StatelessWidget {
   const _ColorSwatch({

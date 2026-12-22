@@ -32,6 +32,9 @@ flutter:
   uses-material-design: true
 
   fonts:
+    - family: MeayarSyriaIcons
+      fonts:
+        - asset: assets/fonts/meayar_syria_icons.otf
     - family: Qomra
       fonts:
         - asset: assets/fonts/qomra_arabic_regular.ttf

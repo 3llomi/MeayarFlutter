@@ -9,6 +9,7 @@ export 'src/core/theme/meayar_theme.dart';
 
 // Icons & Utilities
 export 'src/core/icons/meayar_icons.dart';
+export 'src/core/icons/meayar_syria_icons.dart';
 export 'src/core/utils/hijri_date.dart';
 export 'src/core/utils/meayar_numbering.dart';
 export 'src/core/localization/meayar_localizations.dart';

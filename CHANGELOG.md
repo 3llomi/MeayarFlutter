@@ -22,6 +22,7 @@
 
 ### Added
 
+* `MeayarSyriaIcons`: the official Syria icons (emblem, flag and governorate landmarks), each in line and `Fill` variants.
 * `validator` and `onSaved` on `MeayarTextField` and `MeayarSelect`; both work inside a `Form`.
 * `MeayarToast.show`: stacked toasts, newest on top. 5 s by default; errors stay until closed.
 * `MeayarHighContrast` wrapper. Apps wrap themselves; the accessibility toolbar only reports the toggle.
