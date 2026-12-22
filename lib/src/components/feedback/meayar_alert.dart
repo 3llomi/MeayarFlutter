@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/utils/content_direction.dart';
 import '../../core/widgets/meayar_tap_target.dart';
 import '../../core/widgets/meayar_focus_ring.dart';
 import '../../core/localization/meayar_localizations.dart';
@@ -139,12 +140,12 @@ class MeayarAlert extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
+                  isolateLtr(title),
                   style: typography.textSmBold.copyWith(color: fgTitle),
                 ),
                 const SizedBox(height: 2.0),
                 Text(
-                  description,
+                  isolateLtr(description),
                   style: typography.textXs.copyWith(color: fgDesc),
                 ),
                 if (action != null) ...[
@@ -329,13 +330,13 @@ class MeayarToast extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    title,
+                    isolateLtr(title),
                     style: typography.textSmBold.copyWith(color: textCol),
                   ),
                   if (description != null) ...[
                     const SizedBox(height: 2.0),
                     Text(
-                      description!,
+                      isolateLtr(description!),
                       style: typography.textXs.copyWith(color: colors.textSecondary),
                     ),
                   ],

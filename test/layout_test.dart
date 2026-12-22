@@ -210,4 +210,27 @@ void main() {
     );
     expect(t.getSize(find.byType(MeayarTopAppBar)).height, 56);
   });
+
+  testWidgets('pill tabs scroll instead of splitting a word', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: MeayarTheme.createThemeData(brightness: Brightness.light),
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 200,
+            child: MeayarTabs(
+              tabs: const ['Sign in', 'Verification', 'Appointments'],
+              selectedIndex: 0,
+              onTabSelected: (_) {},
+              variant: MeayarTabStyle.pill,
+            ),
+          ),
+        ),
+      ),
+    ));
+    final word = tester.renderObject<RenderParagraph>(find.text('Appointments'));
+    expect(word.size.height, tester.getSize(find.text('Verification')).height);
+    expect(word.getBoxesForSelection(const TextSelection(baseOffset: 0, extentOffset: 12)), hasLength(1));
+    expect(find.byType(SingleChildScrollView), findsOneWidget);
+  });
 }

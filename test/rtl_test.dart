@@ -95,4 +95,9 @@ void main() {
       expect(flip.transform.entry(0, 0), direction == TextDirection.rtl ? -1 : 1);
     });
   }
+
+  testWidgets('references and sizes are isolated inside Arabic text', (tester) async {
+    await tester.pumpWidget(app(const MeayarSnackbarWidget(message: 'رقم #94821 بحد (10 MB)')));
+    expect(find.text('رقم \u2066#94821\u2069 بحد (\u206610 MB\u2069)'), findsOneWidget);
+  });
 }

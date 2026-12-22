@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/theme/meayar_colors.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/utils/content_direction.dart';
 import '../../core/widgets/meayar_tap_target.dart';
 import '../../core/widgets/meayar_focus_ring.dart';
 import '../../core/localization/meayar_localizations.dart';
@@ -63,7 +64,7 @@ class MeayarSnackbar {
             ],
             Expanded(
               child: Text(
-                message,
+                isolateLtr(message),
                 style: typography.textSmMedium.copyWith(color: fg),
               ),
             ),
@@ -160,7 +161,7 @@ class MeayarSnackbarWidget extends StatelessWidget {
                 overflowSpacing: 4.0,
                 children: [
                   Text(
-                    message,
+                    isolateLtr(message),
                     style: typography.textSmMedium.copyWith(color: fg),
                   ),
                   if (actionLabel != null)

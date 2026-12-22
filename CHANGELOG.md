@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+
+* `MeayarTabs` scrolls instead of breaking a word when equal widths cannot fit.
+* References such as `#94821` and sizes such as `10 MB` keep their order in Arabic alerts, snackbars, toasts and file upload texts.
+
 ### Behaviour changes
 
 * Some displayed Hijri dates change by a day or two: Umm al-Qura is now used for AH 1300-1600.

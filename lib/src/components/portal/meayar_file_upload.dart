@@ -89,7 +89,9 @@ class MeayarAttachedFileRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
-                      file.isError ? (file.errorMessage ?? effectiveFailedText) : file.sizeString,
+                      file.isError
+                          ? isolateLtr(file.errorMessage ?? effectiveFailedText)
+                          : file.sizeString,
                       textDirection: file.isError ? null : contentDirection(file.sizeString),
                       style: typography.textXs.copyWith(
                         color: file.isError ? colors.textError : colors.textTertiary,
@@ -181,12 +183,12 @@ class MeayarFileUpload extends StatelessWidget {
                 ),
                 const SizedBox(height: 12.0),
                 Text(
-                  effectiveTitle,
+                  isolateLtr(effectiveTitle),
                   style: typography.textSmMedium.copyWith(color: colors.textPrimary),
                 ),
                 const SizedBox(height: 4.0),
                 Text(
-                  effectiveHint,
+                  isolateLtr(effectiveHint),
                   style: typography.textXs.copyWith(color: colors.textTertiary),
                 ),
               ],

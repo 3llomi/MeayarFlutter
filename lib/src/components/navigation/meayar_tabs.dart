@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../../core/theme/meayar_theme.dart';
 import '../../core/widgets/meayar_tap_target.dart';
@@ -49,8 +51,7 @@ class MeayarTabs extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4.0),
-            child: Row(
-          children: List.generate(tabs.length, (index) {
+            child: _row(context, typography.textSmMedium, (index, fit) {
             final isSelected = selectedIndex == index;
             // Matched-RGB alpha interpolation avoids interpolating through dark grey
             final targetBg = isSelected
@@ -58,8 +59,8 @@ class MeayarTabs extends StatelessWidget {
                 : colors.backgroundSurface.withValues(alpha: 0.0);
             final targetText = isSelected ? colors.textBrand : colors.textTertiary;
 
-            return Expanded(
-              child: MeayarTapTarget(child: Semantics(button: true, selected: isSelected, child: MeayarFocusRing(borderRadius: meayar.shapes.small, child: AnimatedContainer(
+            return fit(
+              MeayarTapTarget(child: Semantics(button: true, selected: isSelected, child: MeayarFocusRing(borderRadius: meayar.shapes.small, child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
                 decoration: BoxDecoration(
                   color: targetBg,
@@ -69,7 +70,7 @@ class MeayarTabs extends StatelessWidget {
                   onTap: () => onTabSelected(index),
                   borderRadius: meayar.shapes.small,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                    padding: EdgeInsets.symmetric(vertical: 8.0, horizontal: fit == _scrolled ? 12.0 : 0.0),
                     child: Center(
                       child: AnimatedDefaultTextStyle(
                         duration: const Duration(milliseconds: 150),
@@ -82,7 +83,6 @@ class MeayarTabs extends StatelessWidget {
               )))),
             );
           }),
-        ),
           ),
         ],
       );
@@ -93,20 +93,19 @@ class MeayarTabs extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: colors.borderSubtle, width: 1.0)),
       ),
-      child: Row(
-        children: List.generate(tabs.length, (index) {
+      child: _row(context, typography.textSmMedium, (index, fit) {
           final isSelected = selectedIndex == index;
           final targetText = isSelected ? colors.textBrand : colors.textTertiary;
           final targetLine = isSelected
               ? colors.borderBrand
               : colors.borderBrand.withValues(alpha: 0.0);
 
-          return Expanded(
-            child: Semantics(button: true, selected: isSelected, child: MeayarFocusRing(inset: true, child: InkWell(
+          return fit(
+            Semantics(button: true, selected: isSelected, child: MeayarFocusRing(inset: true, child: InkWell(
               onTap: () => onTabSelected(index),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
-                padding: const EdgeInsets.symmetric(vertical: 13.0),
+                padding: EdgeInsets.symmetric(vertical: 13.0, horizontal: fit == _scrolled ? 12.0 : 0.0),
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
@@ -126,7 +125,39 @@ class MeayarTabs extends StatelessWidget {
             ))),
           );
         }),
-      ),
     );
+  }
+
+  static Widget _shared(Widget tab) => Expanded(child: tab);
+  static Widget _scrolled(Widget tab) => tab;
+
+  /// Equal-width tabs; a scrolling row of natural widths when an equal share
+  /// would split a word.
+  Widget _row(
+    BuildContext context,
+    TextStyle style,
+    Widget Function(int index, Widget Function(Widget) fit) tab,
+  ) {
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+    var longestWord = 0.0;
+    for (final label in tabs) {
+      for (final word in label.split(RegExp(r'\s+'))) {
+        painter
+          ..text = TextSpan(text: word, style: DefaultTextStyle.of(context).style.merge(style))
+          ..layout();
+        longestWord = math.max(longestWord, painter.width);
+      }
+    }
+    painter.dispose();
+
+    return LayoutBuilder(builder: (context, constraints) {
+      final fits = longestWord <= constraints.maxWidth / tabs.length;
+      final fit = fits ? _shared : _scrolled;
+      final row = Row(children: List.generate(tabs.length, (index) => tab(index, fit)));
+      return fits ? row : SingleChildScrollView(scrollDirection: Axis.horizontal, child: row);
+    });
   }
 }
