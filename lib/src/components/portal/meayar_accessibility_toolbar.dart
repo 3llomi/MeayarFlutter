@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 
 /// Official MEAYAR Accessibility Toolbar.
 /// Critical for Syrian e-government portals to support elder citizens and users with visual needs.
@@ -40,7 +42,7 @@ class MeayarAccessibilityToolbar extends StatelessWidget {
     final typography = meayar.typography;
     final loc = MeayarLocalizations.of(context);
 
-    return Container(
+    return MeayarHitHost(child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 6.0),
       decoration: BoxDecoration(
         color: colors.backgroundSubtle,
@@ -92,7 +94,7 @@ class MeayarAccessibilityToolbar extends StatelessWidget {
             ],
           ),
           // High Contrast Toggle (Prominent Left Button)
-          Material(
+          MeayarHitSlop(child: Semantics(button: true, toggled: isHighContrast, child: MeayarFocusRing(child: Material(
             color: isHighContrast ? colors.backgroundBrand : colors.backgroundSurface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(6.0),
@@ -133,10 +135,10 @@ class MeayarAccessibilityToolbar extends StatelessWidget {
                 ),
               ),
             ),
-          ),
+          )))),
         ],
       ),
-    );
+    ));
   }
 }
 
@@ -161,7 +163,7 @@ class _ToolbarButton extends StatelessWidget {
 
     return Tooltip(
       message: tooltip,
-      child: Material(
+      child: MeayarHitSlop(maxStart: 2.0, maxEnd: 2.0, child: MeayarFocusRing(child: Material(
         color: colors.backgroundSurface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(6.0),
@@ -183,7 +185,7 @@ class _ToolbarButton extends StatelessWidget {
             ),
           ),
         ),
-      ),
+      ))),
     );
   }
 }

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../core/theme/meayar_theme.dart';
 
+import '../../core/widgets/meayar_tap_target.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 /// Official MEAYAR Tooltip component.
 /// Can be rendered as a standalone visual bubble (`text` + optional `icon`),
 /// or as an interactive wrapper around a `child` widget with hover/long-press behavior.
@@ -157,9 +159,19 @@ class _MeayarTooltipBoxState extends State<MeayarTooltipBox> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _showTooltip,
-      child: widget.child,
+    return MeayarHitSlop(
+      child: Semantics(
+        button: true,
+        tooltip: widget.tooltipText,
+        child: MeayarTapTarget(
+          child: MeayarFocusRing(
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(onTap: _showTooltip, child: widget.child),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

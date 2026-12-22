@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
 import '../buttons/meayar_button.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 
 /// Official MEAYAR Mobile Top App Bar.
 /// Implements [PreferredSizeWidget] for direct use as `appBar` in [Scaffold].
@@ -53,14 +55,14 @@ class MeayarTopAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     Widget? effectiveLeading = leading;
     if (effectiveLeading == null && (canPop || onNavigationClick != null)) {
-      effectiveLeading = IconButton(
+      effectiveLeading = MeayarHitSlop(maxStart: 0.0, child: MeayarTapTarget(child: MeayarFocusRing(borderRadius: BorderRadius.circular(24.0), child: IconButton(
         icon: Icon(
           MeayarIcons.arrowBack, // mirrors itself in RTL
           color: colors.iconPrimary,
         ),
         tooltip: backTooltip ?? MeayarLocalizations.of(context).backTooltip,
         onPressed: onNavigationClick ?? () => Navigator.maybePop(context),
-      );
+      ))));
     }
 
     final content = Column(
@@ -69,7 +71,7 @@ class MeayarTopAppBar extends StatelessWidget implements PreferredSizeWidget {
         SizedBox(
           // The 1 px border is part of the 56 px preferred height.
           height: showBottomBorder ? 55.0 : 56.0,
-          child: Row(
+          child: MeayarHitHost(child: Row(
             children: [
               ?effectiveLeading,
               const SizedBox(width: 4.0),
@@ -104,7 +106,7 @@ class MeayarTopAppBar extends StatelessWidget implements PreferredSizeWidget {
               if (actions != null) ...actions!,
               const SizedBox(width: 4.0),
             ],
-          ),
+          )),
         ),
         ?bottom,
       ],
@@ -139,6 +141,7 @@ class MeayarIconButton extends StatelessWidget {
     this.size = MeayarButtonSize.md,
     this.variant = MeayarButtonVariant.ghost,
     this.enabled = true,
+    this.semanticLabel,
   });
 
   final VoidCallback onPressed;
@@ -147,22 +150,24 @@ class MeayarIconButton extends StatelessWidget {
   final MeayarButtonVariant variant;
   final bool enabled;
 
+  /// Screen reader name for the icon.
+  final String? semanticLabel;
+
   @override
   Widget build(BuildContext context) {
     final meayar = context.meayar;
     final specs = MeayarButtonSpecs.get(size);
     final fg = variant == MeayarButtonVariant.ghost ? meayar.colors.iconSecondary : null;
 
-    return SizedBox(
-      width: specs.height,
-      height: specs.height,
-      child: MeayarButton(
-        onPressed: enabled ? onPressed : null,
-        size: size,
-        variant: variant,
-        foregroundColor: fg,
-        padding: EdgeInsets.zero,
-        child: Center(child: icon),
+    return MeayarButton(
+      onPressed: enabled ? onPressed : null,
+      size: size,
+      variant: variant,
+      foregroundColor: fg,
+      padding: EdgeInsets.zero,
+      child: Semantics(
+        label: semanticLabel,
+        child: SizedBox(width: specs.height, child: Center(child: icon)),
       ),
     );
   }

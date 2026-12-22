@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
 import '../../core/utils/hijri_date.dart';
 import '../../core/utils/meayar_numbering.dart';
 import '../feedback/meayar_dialog.dart';
 import '../inputs/meayar_form_field_wrapper.dart';
 import 'meayar_calendar.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 
 /// Official MEAYAR Date Picker input component.
 /// Displays an interactive input box that opens a modal calendar on tap.
@@ -172,7 +174,12 @@ class MeayarDatePicker extends StatelessWidget {
       errorMessage: errorMessage,
       isError: isError,
       enabled: enabled,
-      child: InkWell(
+      labelledByChild: true,
+      child: MeayarTapTarget(child: MergeSemantics(child: Semantics(
+        button: true,
+        enabled: enabled,
+        label: label,
+        child: MeayarFocusRing(borderRadius: meayar.shapes.small, child: InkWell(
         onTap: enabled ? () => _showCalendarDialog(context, effectiveLocale) : null,
         borderRadius: meayar.shapes.small,
         child: Container(
@@ -208,7 +215,7 @@ class MeayarDatePicker extends StatelessWidget {
             ],
           ),
         ),
-      ),
+      ))))),
     );
   }
 }

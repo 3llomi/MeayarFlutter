@@ -49,6 +49,21 @@ class MeayarLocalizations {
     this.feedbackNo = 'لا',
     this.backTooltip = 'رجوع',
     this.drawerNationalId = 'الرقم الوطني',
+    this.closeLabel = 'إغلاق',
+    this.previousPageLabel = 'الصفحة السابقة',
+    this.nextPageLabel = 'الصفحة التالية',
+    this.pageLabelTemplate = 'الصفحة {n}',
+    this.removeFileLabel = 'إزالة الملف',
+    this.verificationCodeLabel = 'رمز التحقق',
+    this.ratingLabel = 'التقييم',
+    this.starsLabelTemplate = 'التقييم {n}',
+    this.loadingLabel = 'جارٍ التحميل',
+    this.completedLabel = 'مكتملة',
+    this.currentStepLabel = 'الخطوة الحالية',
+    this.requiredLabel = 'مطلوب',
+    this.onlineLabel = 'متصل',
+    this.busyLabel = 'مشغول',
+    this.offlineLabel = 'غير متصل',
   });
 
   final Locale locale;
@@ -125,6 +140,26 @@ class MeayarLocalizations {
 
   /// Label preceding the national ID in the drawer user card.
   final String drawerNationalId;
+
+  // Screen reader names. `{n}` is replaced by the number.
+  final String closeLabel;
+  final String previousPageLabel;
+  final String nextPageLabel;
+  final String pageLabelTemplate;
+  final String removeFileLabel;
+  final String verificationCodeLabel;
+  final String ratingLabel;
+  final String starsLabelTemplate;
+  final String loadingLabel;
+  final String completedLabel;
+  final String currentStepLabel;
+  final String requiredLabel;
+  final String onlineLabel;
+  final String busyLabel;
+  final String offlineLabel;
+
+  String pageLabel(int page) => pageLabelTemplate.replaceFirst('{n}', '$page');
+  String starsLabel(int count) => starsLabelTemplate.replaceFirst('{n}', '$count');
 
   static const MeayarLocalizations arabic = MeayarLocalizations(
     locale: Locale('ar'),
@@ -204,6 +239,21 @@ class MeayarLocalizations {
     feedbackNo: 'No',
     backTooltip: 'Back',
     drawerNationalId: 'National ID',
+    closeLabel: 'Close',
+    previousPageLabel: 'Previous page',
+    nextPageLabel: 'Next page',
+    pageLabelTemplate: 'Page {n}',
+    removeFileLabel: 'Remove file',
+    verificationCodeLabel: 'Verification code',
+    ratingLabel: 'Rating',
+    starsLabelTemplate: 'Rate {n}',
+    loadingLabel: 'Loading',
+    completedLabel: 'Completed',
+    currentStepLabel: 'Current step',
+    requiredLabel: 'required',
+    onlineLabel: 'Online',
+    busyLabel: 'Busy',
+    offlineLabel: 'Offline',
   );
 
   /// Returns a copy with the given strings replaced, e.g. in a custom delegate.
@@ -252,6 +302,21 @@ class MeayarLocalizations {
     String? feedbackNo,
     String? backTooltip,
     String? drawerNationalId,
+    String? closeLabel,
+    String? previousPageLabel,
+    String? nextPageLabel,
+    String? pageLabelTemplate,
+    String? removeFileLabel,
+    String? verificationCodeLabel,
+    String? ratingLabel,
+    String? starsLabelTemplate,
+    String? loadingLabel,
+    String? completedLabel,
+    String? currentStepLabel,
+    String? requiredLabel,
+    String? onlineLabel,
+    String? busyLabel,
+    String? offlineLabel,
   }) {
     return MeayarLocalizations(
       locale: locale ?? this.locale,
@@ -298,6 +363,21 @@ class MeayarLocalizations {
       feedbackNo: feedbackNo ?? this.feedbackNo,
       backTooltip: backTooltip ?? this.backTooltip,
       drawerNationalId: drawerNationalId ?? this.drawerNationalId,
+      closeLabel: closeLabel ?? this.closeLabel,
+      previousPageLabel: previousPageLabel ?? this.previousPageLabel,
+      nextPageLabel: nextPageLabel ?? this.nextPageLabel,
+      pageLabelTemplate: pageLabelTemplate ?? this.pageLabelTemplate,
+      removeFileLabel: removeFileLabel ?? this.removeFileLabel,
+      verificationCodeLabel: verificationCodeLabel ?? this.verificationCodeLabel,
+      ratingLabel: ratingLabel ?? this.ratingLabel,
+      starsLabelTemplate: starsLabelTemplate ?? this.starsLabelTemplate,
+      loadingLabel: loadingLabel ?? this.loadingLabel,
+      completedLabel: completedLabel ?? this.completedLabel,
+      currentStepLabel: currentStepLabel ?? this.currentStepLabel,
+      requiredLabel: requiredLabel ?? this.requiredLabel,
+      onlineLabel: onlineLabel ?? this.onlineLabel,
+      busyLabel: busyLabel ?? this.busyLabel,
+      offlineLabel: offlineLabel ?? this.offlineLabel,
     );
   }
 

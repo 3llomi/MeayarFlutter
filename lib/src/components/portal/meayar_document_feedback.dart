@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
 import '../buttons/meayar_button.dart';
 
 /// Official MEAYAR Document Card component.
@@ -112,7 +113,7 @@ class _MeayarPageFeedbackState extends State<MeayarPageFeedback> {
     final typography = meayar.typography;
     final loc = MeayarLocalizations.of(context);
 
-    return Container(
+    return MeayarHitHost(child: Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
@@ -178,6 +179,6 @@ class _MeayarPageFeedbackState extends State<MeayarPageFeedback> {
                 ),
               ],
             ),
-    );
+    ));
   }
 }

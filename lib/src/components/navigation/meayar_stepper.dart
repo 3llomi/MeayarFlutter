@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/theme/meayar_theme.dart';
 import '../../core/utils/meayar_numbering.dart';
+import '../../core/localization/meayar_localizations.dart';
 
 class MeayarStep {
   const MeayarStep({
@@ -53,8 +54,13 @@ class MeayarStepper extends StatelessWidget {
 
         final circleFg = isCompleted || isCurrent ? colors.textInverse : colors.textTertiary;
 
+        final loc = MeayarLocalizations.of(context);
+
         return Expanded(
-          child: Column(
+          child: MergeSemantics(child: Semantics(
+            selected: isCurrent,
+            value: isCompleted ? loc.completedLabel : (isCurrent ? loc.currentStepLabel : null),
+            child: Column(
             children: [
               Row(
                 children: [
@@ -115,7 +121,7 @@ class MeayarStepper extends StatelessWidget {
                 ),
               ],
             ],
-          ),
+          ))),
         );
       }),
     );

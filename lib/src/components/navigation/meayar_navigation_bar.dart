@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 
 /// Item descriptor for [MeayarNavigationBar].
 class MeayarNavigationItem {
@@ -57,7 +58,7 @@ class MeayarNavigationBar extends StatelessWidget {
                   final itemColor = isSelected ? colors.textBrand : colors.textTertiary;
 
                   return Expanded(
-                    child: InkWell(
+                    child: Semantics(button: true, selected: isSelected, child: MeayarFocusRing(borderRadius: const BorderRadius.all(Radius.circular(8.0)), child: InkWell(
                       onTap: () => onItemSelected(index),
                       borderRadius: const BorderRadius.all(Radius.circular(8.0)),
                       child: Padding(
@@ -119,7 +120,7 @@ class MeayarNavigationBar extends StatelessWidget {
                           ],
                         ),
                       ),
-                    ),
+                    ))),
                   );
                 }),
               ),

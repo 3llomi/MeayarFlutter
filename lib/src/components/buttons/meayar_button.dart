@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
+import '../../core/localization/meayar_localizations.dart';
 
 /// Button visual style variants for [MeayarButton].
 enum MeayarButtonVariant {
@@ -195,16 +198,16 @@ class MeayarButton extends StatelessWidget {
 
     final Widget content;
     if (loading) {
-      content = Center(
-        heightFactor: 1.0,
-        child: SizedBox(
+      content = Semantics(
+        label: text ?? MeayarLocalizations.of(context).loadingLabel,
+        child: Center(heightFactor: 1.0, child: SizedBox(
           width: specs.iconSize,
           height: specs.iconSize,
           child: CircularProgressIndicator(
             strokeWidth: 2.0,
             valueColor: AlwaysStoppedAnimation<Color>(fg),
           ),
-        ),
+        )),
       );
     } else {
       content = Row(
@@ -245,7 +248,7 @@ class MeayarButton extends StatelessWidget {
       );
     }
 
-    Widget button = Material(
+    Widget button = MeayarTapTarget(child: MeayarFocusRing(borderRadius: borderRadius ?? specs.borderRadius, child: Material(
       color: bg,
       shape: resolvedShape,
       clipBehavior: Clip.antiAlias,
@@ -262,16 +265,18 @@ class MeayarButton extends StatelessWidget {
           child: content,
         ),
       ),
-    );
+    )));
 
     if (fullWidth) {
       button = SizedBox(width: double.infinity, child: button);
     }
 
-    return Semantics(
+    final semantics = Semantics(
       button: true,
       enabled: isInteractive,
       child: button,
     );
+    // Outermost, so an app bar Row can forward taps in the margin.
+    return MeayarHitSlop(child: semantics);
   }
 }

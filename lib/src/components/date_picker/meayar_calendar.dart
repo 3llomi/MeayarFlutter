@@ -5,8 +5,10 @@ import 'package:intl/intl.dart' hide TextDirection;
 import '../../core/icons/meayar_icons.dart';
 import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
 import '../../core/utils/hijri_date.dart';
 import '../../core/utils/meayar_numbering.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 
 enum MeayarCalendarType {
   gregorian,
@@ -298,7 +300,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
     final prevIcon = MeayarIcons.chevronLeft;
     final nextIcon = MeayarIcons.chevronRight;
 
-    return Container(
+    return MeayarHitHost(child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 10.0),
       decoration: BoxDecoration(
         color: colors.backgroundSurface,
@@ -314,7 +316,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
           Row(
             children: [
               // Previous Month button (active only in Days view, fixed 36dp)
-              IconButton(
+              MeayarHitSlop(maxStart: 8.0, maxEnd: 0.0, child: MeayarFocusRing(borderRadius: BorderRadius.circular(24.0), child: IconButton(
                 padding: EdgeInsets.zero,
                 visualDensity: VisualDensity.compact,
                 constraints: const BoxConstraints(minWidth: 36.0, minHeight: 36.0),
@@ -323,7 +325,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
                 onPressed: _viewMode == _CalendarViewMode.days ? _prevMonth : null,
                 tooltip: loc.previousMonthTooltip,
                 color: _viewMode == _CalendarViewMode.days ? colors.iconPrimary : Colors.transparent,
-              ),
+              ))),
 
               // Month & Year clickable dropdown selectors (takes center space).
               // The year drops to a second line when a long month name needs the room.
@@ -334,7 +336,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
                   spacing: 4.0,
                   children: [
                     // Month Picker Pill
-                    Material(
+                    MeayarHitSlop(child: Semantics(button: true, expanded: _viewMode == _CalendarViewMode.months, child: MeayarFocusRing(borderRadius: BorderRadius.circular(8.0), child: Material(
                       color: _viewMode == _CalendarViewMode.months
                           ? colors.backgroundBrandSubtle
                           : Colors.transparent,
@@ -382,10 +384,10 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
                           ),
                         ),
                       ),
-                    ),
+                    )))),
 
                     // Year Picker Pill
-                    Material(
+                    MeayarHitSlop(child: Semantics(button: true, expanded: _viewMode == _CalendarViewMode.years, child: MeayarFocusRing(borderRadius: BorderRadius.circular(8.0), child: Material(
                       color: _viewMode == _CalendarViewMode.years
                           ? colors.backgroundBrandSubtle
                           : Colors.transparent,
@@ -434,13 +436,13 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
                           ),
                         ),
                       ),
-                    ),
+                    )))),
                   ],
                 ),
               ),
 
               // Next Month button (active only in Days view, fixed 36dp)
-              IconButton(
+              MeayarHitSlop(maxStart: 0.0, maxEnd: 8.0, child: MeayarFocusRing(borderRadius: BorderRadius.circular(24.0), child: IconButton(
                 padding: EdgeInsets.zero,
                 visualDensity: VisualDensity.compact,
                 constraints: const BoxConstraints(minWidth: 36.0, minHeight: 36.0),
@@ -449,7 +451,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
                 onPressed: _viewMode == _CalendarViewMode.days ? _nextMonth : null,
                 tooltip: loc.nextMonthTooltip,
                 color: _viewMode == _CalendarViewMode.days ? colors.iconPrimary : Colors.transparent,
-              ),
+              ))),
             ],
           ),
           const SizedBox(height: 12.0),
@@ -463,7 +465,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
             _buildYearsGrid(context),
         ],
       ),
-    );
+    ));
   }
 
   Widget _buildDaysGrid(BuildContext context, Locale effectiveLocale, int firstDayOfWeek) {
@@ -489,6 +491,9 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
     // Day rows grow with the text; the day number shrinks only if the column is too narrow.
     final dayHeight = math.max(38.0, MediaQuery.textScalerOf(context).scale(14.0) * 20.0 / 14.0 + 4.0);
 
+    // Rows touch each other, so the 48px targets need a 48px pitch.
+    const rowHeight = 48.0;
+
     return Column(
       children: [
         // Day Names Header
@@ -504,12 +509,13 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
             );
           }),
         ),
-        const SizedBox(height: 8.0),
+        // 11px from the weekday names to the first day circle, as before.
+        const SizedBox(height: 11.0 - (rowHeight - 38.0) / 2),
 
         // Grid of Days as pure Rows (No inner Scrollables!)
         ...List.generate(numWeeks, (weekIndex) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3.0),
+          return SizedBox(
+            height: rowHeight,
             child: Row(
               children: List.generate(7, (dayCol) {
                 final cellIndex = weekIndex * 7 + dayCol;
@@ -532,9 +538,9 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
                 }
 
                 return Expanded(
-                  child: SizedBox(
+                  child: MeayarTapTarget(child: SizedBox(
                     height: dayHeight,
-                    child: InkWell(
+                    child: Semantics(button: true, selected: isSelected, child: MeayarFocusRing(borderRadius: meayar.shapes.pill, inset: true, child: InkWell(
                       onTap: () {
                         DateTime selected;
                         if (widget.calendarType == MeayarCalendarType.hijri) {
@@ -562,8 +568,8 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
                           ),
                         ),
                       ),
-                    ),
-                  ),
+                    ))),
+                  )),
                 );
               }),
             ),
@@ -658,7 +664,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
                 return Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
-                    child: InkWell(
+                    child: Semantics(button: true, selected: isSelected, child: MeayarFocusRing(borderRadius: BorderRadius.circular(8.0), child: InkWell(
                       onTap: () => _selectMonth(month),
                       borderRadius: BorderRadius.circular(8.0),
                       child: Container(
@@ -681,7 +687,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
                           textAlign: TextAlign.center,
                         ),
                       ),
-                    ),
+                    ))),
                   ),
                 );
               }),
@@ -707,15 +713,15 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 3,
           crossAxisSpacing: 8.0,
-          mainAxisSpacing: 8.0,
-          mainAxisExtent: 44.0,
+          mainAxisSpacing: 4.0,
+          mainAxisExtent: 48.0,
         ),
         itemCount: years.length,
         itemBuilder: (context, index) {
           final year = years[index];
           final isSelected = _displayYear == year;
 
-          return InkWell(
+          return MeayarTapTarget(child: Center(heightFactor: 1.0, child: SizedBox(height: 44.0, child: Semantics(button: true, selected: isSelected, child: MeayarFocusRing(borderRadius: BorderRadius.circular(8.0), inset: true, child: InkWell(
             onTap: () => _selectYear(year),
             borderRadius: BorderRadius.circular(8.0),
             child: Container(
@@ -735,7 +741,7 @@ class _MeayarCalendarState extends State<MeayarCalendar> {
                 ),
               ),
             ),
-          );
+          ))))));
         },
       ),
     );

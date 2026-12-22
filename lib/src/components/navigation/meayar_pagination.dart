@@ -4,6 +4,8 @@ import '../../core/icons/meayar_icons.dart';
 import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
 import '../../core/utils/meayar_numbering.dart';
+import '../../core/widgets/meayar_tap_target.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 
 /// [1, -1, 4, 5, 6, -1, 20] around the current page, -1 being a gap.
 /// Same windowing as the web `pageRange`.
@@ -63,10 +65,10 @@ class MeayarPagination extends StatelessWidget {
     final prevIcon =  MeayarIcons.chevronLeft;
     final nextIcon =  MeayarIcons.chevronRight;
 
-    // Official web sizes: 40 px buttons, 4 px between pages, 8 px around them.
+    // Official 40 px buttons, each centred in its own 48 px touch slot. Slots
+    // touch, so buttons are drawn 8 px apart and no tap area overlaps.
     const buttonSize = 40.0;
-    const pageSpacing = 4.0;
-    const groupSpacing = 8.0;
+    const slotSize = 48.0;
     final textScaler = MediaQuery.textScalerOf(context);
     final textDirection = Directionality.of(context);
     // What Text() inherits (letter spacing) counts towards the width.
@@ -88,15 +90,15 @@ class MeayarPagination extends StatelessWidget {
         // Official gap is 32; 24 lets "1 ... 10 ... 20" fit a 320 px screen.
         final gapWidth = constraints.maxWidth < 328.0 ? 24.0 : 32.0;
         final numberWidth = math.max(buttonSize, textWidth('$totalPages', typography.textSmBold) + 16.0);
+        final numberSlot = numberWidth + slotSize - buttonSize;
+        // A labelled button gets 4 px beside it instead of a wider slot.
         double stepWidth(String label, bool labelled) => labelled
-            ? textWidth(label, typography.textSmMedium) + 16.0 + 4.0 + 24.0
-            : buttonSize;
+            ? textWidth(label, typography.textSmMedium) + 16.0 + 4.0 + 24.0 + 4.0
+            : slotSize;
         bool fits(List<int> pages, bool labelled) =>
             stepWidth(effectivePreviousLabel, labelled) +
                 stepWidth(effectiveNextLabel, labelled) +
-                groupSpacing * 2 +
-                pages.fold(0.0, (sum, p) => sum + (p == -1 ? gapWidth : numberWidth)) +
-                pageSpacing * (pages.length - 1) <=
+                pages.fold(0.0, (sum, p) => sum + (p == -1 ? gapWidth : numberSlot)) <=
             constraints.maxWidth;
 
         // Widest layout that fits: labels are dropped first, then the
@@ -116,7 +118,7 @@ class MeayarPagination extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             // Previous Button (on start side)
-            Material(
+            Semantics(button: true, enabled: currentPage > 1, label: loc.previousPageLabel, excludeSemantics: true, onTap: currentPage > 1 ? () => _selectPage(currentPage - 1) : null, child: MeayarTapTarget(minWidth: labelled ? 0.0 : slotSize, child: MeayarFocusRing(child: Material(
               color: colors.backgroundSurface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(6.0),
@@ -153,9 +155,9 @@ class MeayarPagination extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
+            )))),
 
-            const SizedBox(width: groupSpacing),
+            if (labelled) const SizedBox(width: 4.0),
 
             if (visiblePages == null)
               Flexible(
@@ -170,18 +172,14 @@ class MeayarPagination extends StatelessWidget {
               // Numbered Page Buttons with smart ellipsis
               ...List.generate(visiblePages.length, (i) {
                 final pageNumber = visiblePages[i];
-                final before = EdgeInsetsDirectional.only(start: i == 0 ? 0.0 : pageSpacing);
                 if (pageNumber == -1) {
-                  return Padding(
-                    padding: before,
-                    child: SizedBox(
-                      width: gapWidth,
-                      child: Center(
-                        heightFactor: 1.0,
-                        child: Text(
-                          '...',
-                          style: typography.textSmMedium.copyWith(color: colors.textTertiary),
-                        ),
+                  return SizedBox(
+                    width: gapWidth,
+                    child: Center(
+                      heightFactor: 1.0,
+                      child: Text(
+                        '...',
+                        style: typography.textSmMedium.copyWith(color: colors.textTertiary),
                       ),
                     ),
                   );
@@ -189,28 +187,37 @@ class MeayarPagination extends StatelessWidget {
 
                 final isSelected = pageNumber == currentPage;
 
-                return Padding(
-                  padding: before,
-                  child: Material(
-                    color: isSelected ? colors.backgroundBrand : colors.backgroundSurface,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6.0),
-                      side: isSelected
-                          ? BorderSide.none
-                          : BorderSide(color: colors.borderSubtle, width: 1.0),
-                    ),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(6.0),
-                      onTap: () => _selectPage(pageNumber),
-                      child: Container(
-                        width: numberWidth,
-                        constraints: const BoxConstraints(minHeight: buttonSize),
-                        child: Center(
-                          heightFactor: 1.0,
-                          child: Text(
-                            numberingSystem.format('$pageNumber'),
-                            style: (isSelected ? typography.textSmBold : typography.textSm).copyWith(
-                              color: isSelected ? colors.textInverse : colors.textPrimary,
+                return Semantics(
+                  button: true,
+                  selected: isSelected,
+                  label: loc.pageLabel(pageNumber),
+                  excludeSemantics: true,
+                  onTap: () => _selectPage(pageNumber),
+                  child: MeayarTapTarget(
+                    minWidth: numberSlot,
+                    child: MeayarFocusRing(
+                      child: Material(
+                        color: isSelected ? colors.backgroundBrand : colors.backgroundSurface,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6.0),
+                          side: isSelected
+                              ? BorderSide.none
+                              : BorderSide(color: colors.borderSubtle, width: 1.0),
+                        ),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(6.0),
+                          onTap: () => _selectPage(pageNumber),
+                          child: Container(
+                            width: numberWidth,
+                            constraints: const BoxConstraints(minHeight: buttonSize),
+                            child: Center(
+                              heightFactor: 1.0,
+                              child: Text(
+                                numberingSystem.format('$pageNumber'),
+                                style: (isSelected ? typography.textSmBold : typography.textSm).copyWith(
+                                  color: isSelected ? colors.textInverse : colors.textPrimary,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -220,10 +227,10 @@ class MeayarPagination extends StatelessWidget {
                 );
               }),
 
-            const SizedBox(width: groupSpacing),
+            if (labelled) const SizedBox(width: 4.0),
 
             // Next Button (on end side)
-            Material(
+            Semantics(button: true, enabled: currentPage < totalPages, label: loc.nextPageLabel, excludeSemantics: true, onTap: currentPage < totalPages ? () => _selectPage(currentPage + 1) : null, child: MeayarTapTarget(minWidth: labelled ? 0.0 : slotSize, child: MeayarFocusRing(child: Material(
               color: colors.backgroundSurface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(6.0),
@@ -260,7 +267,7 @@ class MeayarPagination extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
+            )))),
           ],
         );
       },

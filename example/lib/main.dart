@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'catalog/catalog_screen.dart';
+import 'high_contrast.dart';
 import 'catalog/foundations_screen.dart';
 import 'catalog/sample_auth_screen.dart';
 import 'catalog/sample_health_portal_screen.dart';
@@ -47,11 +48,16 @@ class _MeayarAppState extends State<MeayarApp> {
 
       // Wrap with MeayarTheme and RTL Directionality demonstration
       builder: (context, child) {
-        return MeayarTheme(
-          data: _isDarkMode ? MeayarThemeData.dark : MeayarThemeData.light,
-          child: Directionality(
-            textDirection: _isRtl ? TextDirection.rtl : TextDirection.ltr,
-            child: child!,
+        return ValueListenableBuilder<bool>(
+          valueListenable: highContrast,
+          builder: (context, enabled, app) =>
+              MeayarHighContrast(enabled: enabled, child: app!),
+          child: MeayarTheme(
+            data: _isDarkMode ? MeayarThemeData.dark : MeayarThemeData.light,
+            child: Directionality(
+              textDirection: _isRtl ? TextDirection.rtl : TextDirection.ltr,
+              child: child!,
+            ),
           ),
         );
       },

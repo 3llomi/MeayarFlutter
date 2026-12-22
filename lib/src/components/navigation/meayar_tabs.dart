@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 
 enum MeayarTabStyle {
   line,
@@ -28,13 +30,21 @@ class MeayarTabs extends StatelessWidget {
     final typography = meayar.typography;
 
     if (style == MeayarTabStyle.pill) {
-      return Container(
-        padding: const EdgeInsets.all(4.0),
-        decoration: BoxDecoration(
-          color: colors.backgroundSubtle,
-          borderRadius: meayar.shapes.medium,
-        ),
-        child: Row(
+      return Stack(
+        children: [
+          Positioned.fill(
+            top: 2.0,
+            bottom: 2.0,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.backgroundSubtle,
+                borderRadius: meayar.shapes.medium,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4.0),
+            child: Row(
           children: List.generate(tabs.length, (index) {
             final isSelected = selectedIndex == index;
             // Matched-RGB alpha interpolation avoids interpolating through dark grey
@@ -44,7 +54,7 @@ class MeayarTabs extends StatelessWidget {
             final targetText = isSelected ? colors.textBrand : colors.textTertiary;
 
             return Expanded(
-              child: AnimatedContainer(
+              child: MeayarTapTarget(child: Semantics(button: true, selected: isSelected, child: MeayarFocusRing(borderRadius: meayar.shapes.small, child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
                 decoration: BoxDecoration(
                   color: targetBg,
@@ -64,10 +74,12 @@ class MeayarTabs extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
+              )))),
             );
           }),
         ),
+          ),
+        ],
       );
     }
 
@@ -85,11 +97,11 @@ class MeayarTabs extends StatelessWidget {
               : colors.borderBrand.withValues(alpha: 0.0);
 
           return Expanded(
-            child: InkWell(
+            child: Semantics(button: true, selected: isSelected, child: MeayarFocusRing(inset: true, child: InkWell(
               onTap: () => onTabSelected(index),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
-                padding: const EdgeInsets.symmetric(vertical: 12.0),
+                padding: const EdgeInsets.symmetric(vertical: 13.0),
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
@@ -106,7 +118,7 @@ class MeayarTabs extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
+            ))),
           );
         }),
       ),

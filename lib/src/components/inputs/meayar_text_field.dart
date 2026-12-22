@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
 import 'meayar_form_field_wrapper.dart';
+import '../../core/localization/meayar_localizations.dart';
 
 /// Official MEAYAR Input / Text Field widget.
 /// Conforms to Syrian design guidelines:
@@ -139,7 +141,8 @@ class _MeayarTextFieldState extends State<MeayarTextField> {
       errorMessage: widget.errorMessage,
       isError: widget.isError,
       enabled: widget.enabled,
-      child: AnimatedContainer(
+      labelledByChild: true,
+      child: MeayarTapTarget(border: 1.5, child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         decoration: BoxDecoration(
           color: widget.enabled ? colors.backgroundSubtle : colors.backgroundDisabled,
@@ -165,7 +168,11 @@ class _MeayarTextFieldState extends State<MeayarTextField> {
             Expanded(
               child: Directionality(
                 textDirection: contentDirection,
-                child: TextFormField(
+                child: MergeSemantics(child: Semantics(
+                  label: widget.label == null || !widget.isMandatory
+                      ? widget.label
+                      : '${widget.label} (${MeayarLocalizations.of(context).requiredLabel})',
+                  child: TextFormField(
                   controller: widget.controller,
                   initialValue: widget.controller == null ? widget.initialValue : null,
                   focusNode: _effectiveFocusNode,
@@ -198,7 +205,7 @@ class _MeayarTextFieldState extends State<MeayarTextField> {
                     fillColor: Colors.transparent,
                     filled: true,
                   ),
-                ),
+                ))),
               ),
             ),
             if (widget.trailing != null) ...[
@@ -215,7 +222,7 @@ class _MeayarTextFieldState extends State<MeayarTextField> {
             ],
           ],
         ),
-      ),
+      )),
     );
   }
 }

@@ -12,6 +12,7 @@ class MeayarFormFieldWrapper extends StatelessWidget {
     this.errorMessage,
     this.isError = false,
     this.enabled = true,
+    this.labelledByChild = false,
   });
 
   final Widget child;
@@ -21,6 +22,9 @@ class MeayarFormFieldWrapper extends StatelessWidget {
   final String? errorMessage;
   final bool isError;
   final bool enabled;
+
+  /// Set when [child] announces [label] itself, so it is not read twice.
+  final bool labelledByChild;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +38,9 @@ class MeayarFormFieldWrapper extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (label != null) ...[
-          Row(
+          ExcludeSemantics(
+            excluding: labelledByChild,
+            child: Row(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -51,18 +57,18 @@ class MeayarFormFieldWrapper extends StatelessWidget {
                 Text('*', style: typography.textSmBold.copyWith(color: colors.textError)),
               ],
             ],
-          ),
+          )),
           const SizedBox(height: 6.0),
         ],
         child,
         if (hasError || (helperText != null && helperText!.isNotEmpty)) ...[
           const SizedBox(height: 4.0),
-          Text(
+          Semantics(liveRegion: hasError, child: Text(
             hasError ? (errorMessage ?? '') : helperText!,
             style: typography.textXs.copyWith(
               color: hasError ? colors.textError : colors.textSecondary,
             ),
-          ),
+          )),
         ],
       ],
     );

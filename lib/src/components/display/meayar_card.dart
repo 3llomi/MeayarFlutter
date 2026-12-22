@@ -3,6 +3,7 @@ import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
 import '../buttons/meayar_button.dart';
 import 'meayar_tag.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 
 /// Metadata item for Syrian public service cards.
 class MeayarServiceMeta {
@@ -47,7 +48,7 @@ class MeayarCard extends StatelessWidget {
       side: BorderSide(color: borderColor ?? colors.borderSubtle, width: 1.0),
     );
 
-    return Material(
+    final card = Material(
       color: backgroundColor ?? colors.backgroundSurface,
       shape: shape,
       elevation: elevation,
@@ -61,6 +62,9 @@ class MeayarCard extends StatelessWidget {
         ),
       ),
     );
+    // Without [onTap] the ring would light up for buttons inside the card.
+    if (onTap == null) return card;
+    return MeayarFocusRing(borderRadius: borderRadius ?? meayar.shapes.large, child: card);
   }
 }
 

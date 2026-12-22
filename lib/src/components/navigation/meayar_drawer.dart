@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
 import '../../core/utils/content_direction.dart';
+import '../../core/widgets/meayar_tap_target.dart';
 import '../display/meayar_avatar.dart';
 import '../display/meayar_divider.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 
 class MeayarDrawerItemData {
   const MeayarDrawerItemData({
@@ -151,15 +154,15 @@ class MeayarDrawerContent extends StatelessWidget {
               Expanded(
                 child: ListView.separated(
                   itemCount: items.length,
-                  separatorBuilder: (ctx, i) => const SizedBox(height: 4.0),
+                  separatorBuilder: (ctx, i) => const SizedBox.shrink(),
                   itemBuilder: (context, index) {
                     final item = items[index];
                     final isSelected = item.isSelected;
 
-                    return Material(
+                    return MeayarTapTarget(child: Material(
                       color: isSelected ? colors.backgroundBrandSubtle : Colors.transparent,
                       borderRadius: const BorderRadius.all(Radius.circular(8.0)),
-                      child: InkWell(
+                      child: Semantics(button: true, selected: isSelected, child: MeayarFocusRing(inset: true, borderRadius: const BorderRadius.all(Radius.circular(8.0)), child: InkWell(
                         onTap: () => onItemSelected(item),
                         borderRadius: const BorderRadius.all(Radius.circular(8.0)),
                         child: Padding(
@@ -199,15 +202,15 @@ class MeayarDrawerContent extends StatelessWidget {
                             ],
                           ),
                         ),
-                      ),
-                    );
+                      ))),
+                    ));
                   },
                 ),
               ),
 
               if (onLogoutClick != null) ...[
                 const MeayarDivider(),
-                InkWell(
+                MeayarHitSlop(child: MeayarFocusRing(inset: true, child: InkWell(
                   onTap: onLogoutClick,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 4.0),
@@ -227,7 +230,7 @@ class MeayarDrawerContent extends StatelessWidget {
                       ],
                     ),
                   ),
-                ),
+                ))),
               ],
 
               if (effectiveFooterText.isNotEmpty) ...[
@@ -243,11 +246,11 @@ class MeayarDrawerContent extends StatelessWidget {
           ),
         );
 
-    return Container(
+    return MeayarHitHost(child: Container(
       width: width,
       color: colors.backgroundSurface,
       child: useSafeArea ? SafeArea(child: innerContent) : innerContent,
-    );
+    ));
   }
 }
 
@@ -368,6 +371,7 @@ class MeayarModalNavigationDrawerState extends State<MeayarModalNavigationDrawer
   late AnimationController _animController;
   late Animation<double> _animation;
   MeayarDrawerController? _internalController;
+  final _scopeNode = FocusScopeNode(debugLabel: 'MeayarModalNavigationDrawer');
 
   MeayarDrawerController get _effectiveController =>
       widget.controller ?? (_internalController ??= MeayarDrawerController());
@@ -414,6 +418,7 @@ class MeayarModalNavigationDrawerState extends State<MeayarModalNavigationDrawer
   void dispose() {
     _effectiveController.removeListener(_handleControllerChange);
     _animController.dispose();
+    _scopeNode.dispose();
     _internalController?.dispose();
     super.dispose();
   }
@@ -421,6 +426,10 @@ class MeayarModalNavigationDrawerState extends State<MeayarModalNavigationDrawer
   void _handleControllerChange() {
     if (_effectiveController.isOpen) {
       _animController.forward();
+      // After the frame that mounts the drawer and unfocuses the content.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && isOpen) _scopeNode.requestFocus();
+      });
     } else {
       _animController.reverse();
     }
@@ -468,7 +477,7 @@ class MeayarModalNavigationDrawerState extends State<MeayarModalNavigationDrawer
         fit: StackFit.expand,
         children: [
           // Content over which drawer slides (TopAppBar, Screen, BottomNavigationBar)
-          widget.child,
+          ExcludeFocus(excluding: isOpen, child: widget.child),
 
           // Edge gesture detector to open drawer by swiping from screen start edge
           if (widget.gesturesEnabled && !isOpen)
@@ -490,7 +499,13 @@ class MeayarModalNavigationDrawerState extends State<MeayarModalNavigationDrawer
             builder: (context, _) {
               if (_animation.value == 0.0) return const SizedBox.shrink();
 
-              return Stack(
+              // Modal: nothing behind is read or focused, and Escape closes.
+              return BlockSemantics(
+                child: CallbackShortcuts(
+                  bindings: {const SingleActivator(LogicalKeyboardKey.escape): close},
+                  child: FocusScope(
+                    node: _scopeNode,
+                    child: Stack(
                 fit: StackFit.expand,
                 children: [
                   // Full-screen Dimming Scrim with tap & swipe to dismiss
@@ -535,6 +550,9 @@ class MeayarModalNavigationDrawerState extends State<MeayarModalNavigationDrawer
                     ),
                   ),
                 ],
+                    ),
+                  ),
+                ),
               );
             },
           ),

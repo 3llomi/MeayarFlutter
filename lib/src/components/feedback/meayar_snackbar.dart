@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/theme/meayar_colors.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
+import '../../core/localization/meayar_localizations.dart';
 
 enum MeayarSnackbarStyle {
   inverse,
@@ -108,7 +111,11 @@ class MeayarSnackbarWidget extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: meayar.shapes.medium, side: resolved.side),
       elevation: 4.0,
       clipBehavior: Clip.antiAlias,
-      child: Padding(
+      child: MeayarHitHost(
+        child: ConstrainedBox(
+        // A 48px target needs a 48px card (44 without it).
+        constraints: BoxConstraints(minHeight: actionLabel != null || onDismissClick != null ? 48.0 : 0.0),
+        child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
         child: Row(
           children: [
@@ -136,11 +143,21 @@ class MeayarSnackbarWidget extends StatelessWidget {
                     style: typography.textSmMedium.copyWith(color: fg),
                   ),
                   if (actionLabel != null)
-                    GestureDetector(
-                      onTap: onActionClick,
-                      child: Text(
-                        actionLabel!,
-                        style: typography.textSmBold.copyWith(color: actionColor),
+                    // Grows towards the message, never over the dismiss button.
+                    MeayarHitSlop(
+                      maxStart: 48.0,
+                      maxEnd: onDismissClick != null ? 0.0 : 16.0,
+                      child: Semantics(
+                        button: true,
+                        child: MeayarFocusRing(
+                          child: InkWell(
+                            onTap: onActionClick,
+                            child: Text(
+                              actionLabel!,
+                              style: typography.textSmBold.copyWith(color: actionColor),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                 ],
@@ -148,13 +165,25 @@ class MeayarSnackbarWidget extends StatelessWidget {
             ),
             if (onDismissClick != null) ...[
               const SizedBox(width: 8.0),
-              GestureDetector(
-                onTap: onDismissClick,
-                child: Icon(MeayarIcons.close, size: 18.0, color: fg),
+              MeayarHitSlop(
+                maxStart: actionLabel != null ? 8.0 : 48.0,
+                maxEnd: 16.0,
+                child: Semantics(
+                  button: true,
+                  label: MeayarLocalizations.of(context).closeLabel,
+                  child: MeayarFocusRing(
+                    child: InkWell(
+                      onTap: onDismissClick,
+                      child: Icon(MeayarIcons.close, size: 18.0, color: fg),
+                    ),
+                  ),
+                ),
               ),
             ],
           ],
         ),
+      ),
+      ),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:meayar_flutter/meayar.dart';
+import '../high_contrast.dart';
 
 /// Interactive Component Catalog for MEAYAR Flutter Design System.
 /// Complete implementation of all 36 Syrian visual identity components.
@@ -86,7 +87,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
   int _selectedCalendarTypeIndex = 0;
 
   // Accessibility Toolbar State
-  bool _isHighContrastDemo = false;
 
   // Drawer Selected Item State
   String _selectedDrawerItem = 'services';
@@ -1677,8 +1677,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   onFontScaleDecrease: () {},
                   onFontScaleReset: () {},
                   onFontScaleIncrease: () {},
-                  isHighContrast: _isHighContrastDemo,
-                  onToggleHighContrast: (v) => setState(() => _isHighContrastDemo = v),
+                  isHighContrast: highContrast.value,
+                  onToggleHighContrast: (v) => setState(() => highContrast.value = v),
                 ),
               ],
             ),

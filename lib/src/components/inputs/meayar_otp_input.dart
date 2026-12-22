@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/localization/meayar_localizations.dart';
 
 /// Official MEAYAR OTP / PIN verification input.
 /// Enforces LTR numeric layout so code digits flow left-to-right cleanly.
@@ -16,6 +17,7 @@ class MeayarOtpInput extends StatefulWidget {
     this.isError = false,
     this.boxSize,
     this.borderRadius,
+    this.semanticLabel,
   });
 
   final int length;
@@ -27,6 +29,9 @@ class MeayarOtpInput extends StatefulWidget {
   /// Side of a square box. Null gives the official 48 x 56 box.
   final double? boxSize;
   final BorderRadius? borderRadius;
+
+  /// Screen reader name of the field; defaults to "verification code".
+  final String? semanticLabel;
 
   @override
   State<MeayarOtpInput> createState() => _MeayarOtpInputState();
@@ -41,6 +46,8 @@ class _MeayarOtpInputState extends State<MeayarOtpInput> {
     super.initState();
     _controller = TextEditingController(text: widget.value);
     _focusNode = FocusNode();
+    // Moves the current-box border on focus changes.
+    _focusNode.addListener(() => setState(() {}));
   }
 
   @override
@@ -84,13 +91,18 @@ class _MeayarOtpInputState extends State<MeayarOtpInput> {
             // Hidden native TextField capturing keystrokes
             Opacity(
               opacity: 0.0,
+              // Invisible, but still the field screen readers talk to.
+              alwaysIncludeSemantics: true,
               child: SizedBox(
                 height: boxHeight,
-                child: TextField(
+                child: Semantics(
+                  label: widget.semanticLabel ?? MeayarLocalizations.of(context).verificationCodeLabel,
+                  child: TextField(
                   controller: _controller,
                   focusNode: _focusNode,
                   enabled: widget.enabled,
                   keyboardType: TextInputType.number,
+                  autofillHints: const [AutofillHints.oneTimeCode],
                   inputFormatters: [
                     // Arabic-Indic and Persian keyboards type ASCII digits.
                     TextInputFormatter.withFunction(
@@ -112,13 +124,13 @@ class _MeayarOtpInputState extends State<MeayarOtpInput> {
                       widget.onCompleted?.call(val);
                     }
                   },
-                ),
+                )),
               ),
             ),
 
             // Visual OTP Boxes
             // Boxes shrink together when the row is narrower than the code.
-            Row(
+            ExcludeSemantics(child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: 8.0,
               children: List.generate(widget.length, (index) {
@@ -167,7 +179,7 @@ class _MeayarOtpInputState extends State<MeayarOtpInput> {
                   ),
                 );
               }),
-            ),
+            )),
           ],
         ),
       ),

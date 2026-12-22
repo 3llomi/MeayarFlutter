@@ -113,10 +113,10 @@ class MeayarDialog extends StatelessWidget {
                 ),
                 const SizedBox(height: 16.0),
               ],
-              Text(
+              Semantics(namesRoute: true, header: true, child: Text(
                 title,
                 style: typography.heading2xs.copyWith(color: colors.textPrimary),
-              ),
+              )),
               if (description != null) ...[
                 const SizedBox(height: 8.0),
                 Text(
