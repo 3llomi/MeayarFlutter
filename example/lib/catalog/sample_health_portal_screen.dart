@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:meayar_flutter/meayar.dart';
+import '../tr.dart';
 
 /// Syrian Ministry of Health (وزارة الصحة) Portal Screen.
 class HealthServicePortalScreen extends StatefulWidget {
@@ -17,7 +18,7 @@ class HealthServicePortalScreen extends StatefulWidget {
 class _HealthServicePortalScreenState extends State<HealthServicePortalScreen> {
   String _searchQuery = '';
   int _selectedFilterTab = 0;
-  final List<String> _filterTabs = ['الكل', 'المواعيد', 'الشهادات', 'اللقاحات', 'الشكاوى'];
+  List<String> get _filterTabs => [context.tr('الكل', 'All'), context.tr('المواعيد', 'Appointments'), context.tr('الشهادات', 'Certificates'), context.tr('اللقاحات', 'Vaccines'), context.tr('الشكاوى', 'Complaints')];
 
   void _openServiceApplicationDialog(BuildContext context, String serviceTitle) {
     String nationalId = '';
@@ -35,33 +36,33 @@ class _HealthServicePortalScreenState extends State<HealthServicePortalScreen> {
 
             return MeayarDialog(
               title: serviceTitle,
-              description: !isSubmitted ? 'يرجى تعبئة البيانات المطلوبة لبدء معاملتك الرسمية.' : null,
+              description: !isSubmitted ? context.tr('يرجى تعبئة البيانات المطلوبة لبدء معاملتك الرسمية.', 'Fill in the details to start your official request.') : null,
               icon: Icon(
                 !isSubmitted ? MeayarIcons.document : MeayarIcons.checkCircle,
                 color: colors.iconBrand,
                 size: 24.0,
               ),
-              confirmText: !isSubmitted ? 'متابعة الطلب' : 'إغلاق',
-              cancelText: !isSubmitted ? 'إلغاء' : null,
+              confirmText: !isSubmitted ? context.tr('متابعة الطلب', 'Continue') : context.tr('إغلاق', 'Close'),
+              cancelText: !isSubmitted ? context.tr('إلغاء', 'Cancel') : null,
               content: !isSubmitted
                   ? Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         MeayarTextField(
-                          label: 'الرقم الوطني',
+                          label: context.tr('الرقم الوطني', 'National number'),
                           isMandatory: true,
-                          placeholder: '11 رقماً — مثال: 01010101010',
+                          placeholder: context.tr('11 رقماً — مثال: 01010101010', '11 digits, e.g. 01010101010'),
                           forceLtrContent: true,
                           onChanged: (val) => nationalId = val,
                           leading: const Icon(MeayarIcons.user),
                         ),
                         const SizedBox(height: 14.0),
                         MeayarTextField(
-                          label: 'رقم الهاتف المحمول',
+                          label: context.tr('رقم الهاتف المحمول', 'Mobile number'),
                           isMandatory: true,
                           placeholder: '09xxxxxxxx',
                           forceLtrContent: true,
-                          helperText: 'سيصلك رمز تحقق عبر رسالة نصية قصيرة SMS',
+                          helperText: context.tr('سيصلك رمز تحقق عبر رسالة نصية قصيرة SMS', 'You will receive a verification code by SMS'),
                           onChanged: (val) => phoneNumber = val,
                           leading: const Icon(MeayarIcons.phone),
                         ),
@@ -74,7 +75,7 @@ class _HealthServicePortalScreenState extends State<HealthServicePortalScreen> {
                         borderRadius: meayar.shapes.small,
                       ),
                       child: Text(
-                        'تم قيد طلبك برقم مرجعي #SY-94821. سنرسل إشعاراً عند استكمال المعالجة.',
+                        context.tr('تم قيد طلبك برقم مرجعي #SY-94821. سنرسل إشعاراً عند استكمال المعالجة.', 'Your request was registered with reference #SY-94821. We will notify you when processing is done.'),
                         style: typography.textSm.copyWith(color: colors.textSuccess),
                       ),
                     ),
@@ -113,12 +114,12 @@ class _HealthServicePortalScreenState extends State<HealthServicePortalScreen> {
 
               // 2. Top App Bar
               MeayarTopAppBar(
-                title: 'وزارة الصحة',
-                subtitle: 'الجمهورية العربية السورية — بوابة الرعاية الصحية',
+                title: context.tr('وزارة الصحة', 'Ministry of Health'),
+                subtitle: context.tr('الجمهورية العربية السورية — بوابة الرعاية الصحية', 'Syrian Arab Republic — Healthcare Portal'),
                 leading: IconButton(
                   icon: const Icon(MeayarIcons.menu),
                   onPressed: widget.onOpenDrawer ?? () => MeayarNavigationDrawer.of(context)?.open(),
-                  tooltip: 'القائمة الرئيسية',
+                  tooltip: context.tr('القائمة الرئيسية', 'Main menu'),
                 ),
               ),
 
@@ -129,19 +130,19 @@ class _HealthServicePortalScreenState extends State<HealthServicePortalScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'دليل الخدمات الصحية الموحد',
+                      context.tr('دليل الخدمات الصحية الموحد', 'Health Services Directory'),
                       style: typography.headingSm.copyWith(color: colors.textPrimary),
                     ),
                     const SizedBox(height: 4.0),
                     Text(
-                      'احصل على خدمات المشافي، الرعاية الأولية، والشهادات الطبية الرسمية إلكترونياً.',
+                      context.tr('احصل على خدمات المشافي، الرعاية الأولية، والشهادات الطبية الرسمية إلكترونياً.', 'Get hospital services, primary care and official medical certificates online.'),
                       style: typography.textSm.copyWith(color: colors.textSecondary),
                     ),
                     const SizedBox(height: 16.0),
                     MeayarTextField(
                       initialValue: _searchQuery,
                       onChanged: (val) => setState(() => _searchQuery = val),
-                      placeholder: 'ابحث عن خدمة، لقاح، مركز صحي، أو مستشفى...',
+                      placeholder: context.tr('ابحث عن خدمة، لقاح، مركز صحي، أو مستشفى...', 'Search for a service, vaccine, clinic or hospital...'),
                       trailing: Icon(MeayarIcons.search, size: 20.0, color: colors.iconSecondary),
                     ),
                   ],
@@ -160,11 +161,11 @@ class _HealthServicePortalScreenState extends State<HealthServicePortalScreen> {
               ),
 
               // 5. Urgent Notice Banner
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                 child: MeayarAlert(
-                  title: 'تنويه رسمي',
-                  description: 'تم تفعيل حجز المواعيد المسبقة للعيادات الخارجية والمشافي العامة في دمشق وحلب.',
+                  title: context.tr('تنويه رسمي', 'Official notice'),
+                  description: context.tr('تم تفعيل حجز المواعيد المسبقة للعيادات الخارجية والمشافي العامة في دمشق وحلب.', 'Advance booking is now open for outpatient clinics and public hospitals in Damascus and Aleppo.'),
                   variant: MeayarAlertStyle.secondary,
                 ),
               ),
@@ -177,11 +178,11 @@ class _HealthServicePortalScreenState extends State<HealthServicePortalScreen> {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Text(
-                      'الخدمات الإلكترونية المتاحة',
+                      context.tr('الخدمات الإلكترونية المتاحة', 'Available e-services'),
                       style: typography.heading2xs.copyWith(color: colors.textPrimary),
                     ),
                     Text(
-                      '3 خدمات متاحة',
+                      context.tr('3 خدمات متاحة', '3 services available'),
                       style: typography.textXsMedium.copyWith(color: colors.textBrand),
                     ),
                   ],
@@ -192,19 +193,19 @@ class _HealthServicePortalScreenState extends State<HealthServicePortalScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
                 child: MeayarServiceCard(
-                  title: 'حجز موعد طبي في المراكز الصحية',
-                  description: 'خدمة لحجز مواعيد الفحص السريري، والعيادات التخصصية، ومتابعة الأمراض المزمنة.',
-                  tagText: 'خدمة فورية',
+                  title: context.tr('حجز موعد طبي في المراكز الصحية', 'Book a health center appointment'),
+                  description: context.tr('خدمة لحجز مواعيد الفحص السريري، والعيادات التخصصية، ومتابعة الأمراض المزمنة.', 'Book clinical exams, specialist clinics and chronic disease follow-ups.'),
+                  tagText: context.tr('خدمة فورية', 'Instant'),
                   tagColor: MeayarTagColor.green,
                   icon: MeayarIcons.calendar,
-                  metaList: const [
-                    MeayarServiceMeta(icon: MeayarIcons.clock, label: 'المدة', value: 'فوري'),
-                    MeayarServiceMeta(icon: MeayarIcons.document, label: 'الرسوم', value: 'مجاني'),
-                    MeayarServiceMeta(icon: MeayarIcons.building, label: 'القناة', value: 'إلكتروني'),
+                  metaList: [
+                    MeayarServiceMeta(icon: MeayarIcons.clock, label: context.tr('المدة', 'Duration'), value: context.tr('فوري', 'Instant')),
+                    MeayarServiceMeta(icon: MeayarIcons.document, label: context.tr('الرسوم', 'Fees'), value: context.tr('مجاني', 'Free')),
+                    MeayarServiceMeta(icon: MeayarIcons.building, label: context.tr('القناة', 'Channel'), value: context.tr('إلكتروني', 'Online')),
                   ],
                   onStartService: () => _openServiceApplicationDialog(
                     context,
-                    'حجز موعد طبي في المراكز الصحية',
+                    context.tr('حجز موعد طبي في المراكز الصحية', 'Book a health center appointment'),
                   ),
                 ),
               ),
@@ -213,19 +214,19 @@ class _HealthServicePortalScreenState extends State<HealthServicePortalScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
                 child: MeayarServiceCard(
-                  title: 'إصدار الشهادة الصحية الدولية',
-                  description: 'إصدار وتوثيق شهادة الخلو من الأمراض السارية وبطاقات التطعيم المعتمدة دولياً.',
-                  tagText: 'تتطلب فحص',
+                  title: context.tr('إصدار الشهادة الصحية الدولية', 'International health certificate'),
+                  description: context.tr('إصدار وتوثيق شهادة الخلو من الأمراض السارية وبطاقات التطعيم المعتمدة دولياً.', 'Issue and certify communicable disease clearance and internationally recognized vaccination cards.'),
+                  tagText: context.tr('تتطلب فحص', 'Exam required'),
                   tagColor: MeayarTagColor.gold,
                   icon: MeayarIcons.document,
-                  metaList: const [
-                    MeayarServiceMeta(icon: MeayarIcons.clock, label: 'المدة', value: 'يومان عمل'),
-                    MeayarServiceMeta(icon: MeayarIcons.document, label: 'الرسوم', value: '25,000 ل.س'),
-                    MeayarServiceMeta(icon: MeayarIcons.building, label: 'القناة', value: 'حضور شخصي'),
+                  metaList: [
+                    MeayarServiceMeta(icon: MeayarIcons.clock, label: context.tr('المدة', 'Duration'), value: context.tr('يومان عمل', '2 business days')),
+                    MeayarServiceMeta(icon: MeayarIcons.document, label: context.tr('الرسوم', 'Fees'), value: context.tr('25,000 ل.س', 'SYP 25,000')),
+                    MeayarServiceMeta(icon: MeayarIcons.building, label: context.tr('القناة', 'Channel'), value: context.tr('حضور شخصي', 'In person')),
                   ],
                   onStartService: () => _openServiceApplicationDialog(
                     context,
-                    'إصدار الشهادة الصحية الدولية',
+                    context.tr('إصدار الشهادة الصحية الدولية', 'International health certificate'),
                   ),
                 ),
               ),
@@ -234,19 +235,19 @@ class _HealthServicePortalScreenState extends State<HealthServicePortalScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
                 child: MeayarServiceCard(
-                  title: 'منظومة الشكاوى والمقترحات الصحية',
-                  description: 'تقديم ومتابعة الشكاوى المتعلقة بالخدمات الطبية، المرافق الصحية، وتوافر الأدوية.',
-                  tagText: 'متاح 24/7',
+                  title: context.tr('منظومة الشكاوى والمقترحات الصحية', 'Health complaints and suggestions'),
+                  description: context.tr('تقديم ومتابعة الشكاوى المتعلقة بالخدمات الطبية، المرافق الصحية، وتوافر الأدوية.', 'File and track complaints about medical services, health facilities and medicine availability.'),
+                  tagText: context.tr('متاح 24/7', 'Open 24/7'),
                   tagColor: MeayarTagColor.blue,
                   icon: MeayarIcons.info,
-                  metaList: const [
-                    MeayarServiceMeta(icon: MeayarIcons.clock, label: 'المدة', value: '48 ساعة'),
-                    MeayarServiceMeta(icon: MeayarIcons.document, label: 'الرسوم', value: 'مجاني'),
-                    MeayarServiceMeta(icon: MeayarIcons.building, label: 'القناة', value: 'إلكتروني'),
+                  metaList: [
+                    MeayarServiceMeta(icon: MeayarIcons.clock, label: context.tr('المدة', 'Duration'), value: context.tr('48 ساعة', '48 hours')),
+                    MeayarServiceMeta(icon: MeayarIcons.document, label: context.tr('الرسوم', 'Fees'), value: context.tr('مجاني', 'Free')),
+                    MeayarServiceMeta(icon: MeayarIcons.building, label: context.tr('القناة', 'Channel'), value: context.tr('إلكتروني', 'Online')),
                   ],
                   onStartService: () => _openServiceApplicationDialog(
                     context,
-                    'منظومة الشكاوى والمقترحات الصحية',
+                    context.tr('منظومة الشكاوى والمقترحات الصحية', 'Health complaints and suggestions'),
                   ),
                 ),
               ),

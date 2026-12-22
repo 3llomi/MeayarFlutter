@@ -6,6 +6,7 @@ import 'catalog/foundations_screen.dart';
 import 'catalog/sample_auth_screen.dart';
 import 'catalog/sample_health_portal_screen.dart';
 import 'package:meayar_flutter/meayar.dart';
+import 'tr.dart';
 
 void main() {
   runApp(const MeayarApp());
@@ -110,26 +111,26 @@ class _MeayarMainShellState extends State<MeayarMainShell> {
     final drawerNavItems = [
       MeayarDrawerItemData(
         id: 'portal',
-        title: 'بوابة وزارة الصحة',
+        title: context.tr('بوابة وزارة الصحة', 'Ministry of Health Portal'),
         icon: MeayarIcons.home,
         isSelected: _selectedBottomNav == 0,
       ),
       MeayarDrawerItemData(
         id: 'catalog',
-        title: 'معرض المكوّنات (36+ مكوّن)',
+        title: context.tr('معرض المكوّنات (36+ مكوّن)', 'Component Catalog (36+ components)'),
         icon: MeayarIcons.document,
-        badge: '49 عنصر',
+        badge: context.tr('49 عنصر', '49 items'),
         isSelected: _selectedBottomNav == 1,
       ),
       MeayarDrawerItemData(
         id: 'foundations',
-        title: 'الأساسيات والرموز (Tokens)',
+        title: context.tr('الأساسيات والرموز (Tokens)', 'Foundations & Tokens'),
         icon: MeayarIcons.building,
         isSelected: _selectedBottomNav == 2,
       ),
       MeayarDrawerItemData(
         id: 'auth',
-        title: 'الهوية الرقمية الموحدة',
+        title: context.tr('الهوية الرقمية الموحدة', 'Unified Digital Identity'),
         icon: MeayarIcons.user,
         isSelected: _selectedBottomNav == 3,
       ),
@@ -138,7 +139,7 @@ class _MeayarMainShellState extends State<MeayarMainShell> {
     return MeayarNavigationDrawer(
       controller: _drawerController,
       items: drawerNavItems,
-      userName: 'حمزة الخطيب',
+      userName: context.tr('حمزة الخطيب', 'Hamza Al-Khatib'),
       userNationalId: '01030094821',
       onItemSelected: (item) {
         setState(() {
@@ -166,11 +167,11 @@ class _MeayarMainShellState extends State<MeayarMainShell> {
       child: Scaffold(
         backgroundColor: colors.backgroundPage,
         bottomNavigationBar: MeayarNavigationBar(
-          items: const [
-            MeayarNavigationItem(title: 'البوابة', icon: MeayarIcons.home),
-            MeayarNavigationItem(title: 'المكوّنات', icon: MeayarIcons.document),
-            MeayarNavigationItem(title: 'الأساسيات', icon: MeayarIcons.building),
-            MeayarNavigationItem(title: 'الهوية الرقمية', icon: MeayarIcons.user),
+          items: [
+            MeayarNavigationItem(title: context.tr('البوابة', 'Portal'), icon: MeayarIcons.home),
+            MeayarNavigationItem(title: context.tr('المكوّنات', 'Components'), icon: MeayarIcons.document),
+            MeayarNavigationItem(title: context.tr('الأساسيات', 'Foundations'), icon: MeayarIcons.building),
+            MeayarNavigationItem(title: context.tr('الهوية الرقمية', 'Digital ID'), icon: MeayarIcons.user),
           ],
           selectedIndex: _selectedBottomNav,
           onItemSelected: (idx) => setState(() => _selectedBottomNav = idx),
@@ -199,7 +200,7 @@ class _MeayarMainShellState extends State<MeayarMainShell> {
                         ),
                         const SizedBox(width: 6.0),
                         Text(
-                          'معيار MEAYAR Flutter',
+                          context.tr('معيار MEAYAR Flutter', 'MEAYAR Flutter'),
                           style: typography.textXsMedium.copyWith(color: colors.textPrimary),
                         ),
                       ],
@@ -208,7 +209,7 @@ class _MeayarMainShellState extends State<MeayarMainShell> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         MeayarButton(
-                          text: widget.isDarkMode ? 'فاتح ☀️' : 'داكن 🌙',
+                          text: widget.isDarkMode ? context.tr('فاتح ☀️', 'Light ☀️') : context.tr('داكن 🌙', 'Dark 🌙'),
                           size: MeayarButtonSize.xs,
                           variant: MeayarButtonVariant.secondary,
                           onPressed: widget.onToggleTheme,
