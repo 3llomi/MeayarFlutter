@@ -256,7 +256,9 @@ class MeayarSwitch extends StatelessWidget {
             ? colors.backgroundDisabled
             : value
                 ? colors.backgroundBrand
-                : colors.backgroundMuted,
+                : colors.isDark
+                    ? colors.borderStrong
+                    : colors.borderDefault,
       ),
       child: AnimatedAlign(
         duration: const Duration(milliseconds: 200),

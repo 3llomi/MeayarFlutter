@@ -49,7 +49,7 @@ class MeayarAlert extends StatelessWidget {
       case MeayarAlertStyle.primary:
         bg = colors.backgroundBrand;
         fgTitle = colors.textInverse;
-        fgDesc = colors.textInverse.withValues(alpha: 0.85);
+        fgDesc = colors.isDark ? colors.textInverse : colors.textInverse.withValues(alpha: 0.85);
         iconColor = colors.textInverse;
         border = null;
         break;

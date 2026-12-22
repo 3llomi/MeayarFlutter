@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
+import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
 
 /// Official MEAYAR Accessibility Toolbar.
@@ -12,6 +13,11 @@ class MeayarAccessibilityToolbar extends StatelessWidget {
     required this.onFontScaleIncrease,
     required this.isHighContrast,
     required this.onToggleHighContrast,
+    this.label,
+    this.decreaseTooltip,
+    this.resetTooltip,
+    this.increaseTooltip,
+    this.highContrastLabel,
   });
 
   final VoidCallback onFontScaleDecrease;
@@ -20,11 +26,19 @@ class MeayarAccessibilityToolbar extends StatelessWidget {
   final bool isHighContrast;
   final ValueChanged<bool> onToggleHighContrast;
 
+  /// Texts left null come from [MeayarLocalizations].
+  final String? label;
+  final String? decreaseTooltip;
+  final String? resetTooltip;
+  final String? increaseTooltip;
+  final String? highContrastLabel;
+
   @override
   Widget build(BuildContext context) {
     final meayar = context.meayar;
     final colors = meayar.colors;
     final typography = meayar.typography;
+    final loc = MeayarLocalizations.of(context);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 6.0),
@@ -33,93 +47,94 @@ class MeayarAccessibilityToolbar extends StatelessWidget {
         borderRadius: meayar.shapes.medium,
         border: Border.all(color: colors.borderSubtle, width: 1.0),
       ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: AlignmentDirectional.centerStart,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(MeayarIcons.user, size: 16.0, color: colors.iconSecondary),
-                const SizedBox(width: 6.0),
-                Text(
-                  'إمكانية الوصول:',
+      // Wraps to more rows instead of shrinking the targets and the text.
+      child: Wrap(
+        spacing: 8.0,
+        runSpacing: 8.0,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(MeayarIcons.user, size: 16.0, color: colors.iconSecondary),
+              const SizedBox(width: 6.0),
+              Flexible(
+                child: Text(
+                  label ?? loc.a11yToolbarLabel,
                   style: typography.textXsMedium.copyWith(color: colors.textSecondary),
                 ),
-              ],
+              ),
+            ],
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 4.0,
+            children: [
+              // Font Size Controls
+              _ToolbarButton(
+                label: 'A-',
+                tooltip: decreaseTooltip ?? loc.a11yDecreaseFont,
+                onTap: onFontScaleDecrease,
+                textStyle: typography.textXsMedium.copyWith(color: colors.textPrimary),
+              ),
+              _ToolbarButton(
+                label: 'A',
+                tooltip: resetTooltip ?? loc.a11yDefaultFont,
+                onTap: onFontScaleReset,
+                textStyle: typography.textSmBold.copyWith(color: colors.textPrimary),
+              ),
+              _ToolbarButton(
+                label: 'A+',
+                tooltip: increaseTooltip ?? loc.a11yIncreaseFont,
+                onTap: onFontScaleIncrease,
+                textStyle: typography.textMdBold.copyWith(color: colors.textPrimary),
+              ),
+            ],
+          ),
+          // High Contrast Toggle (Prominent Left Button)
+          Material(
+            color: isHighContrast ? colors.backgroundBrand : colors.backgroundSurface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(6.0),
+              side: BorderSide(
+                color: isHighContrast ? colors.borderBrand : colors.borderSubtle,
+                width: 1.0,
+              ),
             ),
-            const SizedBox(width: 8.0),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Font Size Controls
-                _ToolbarButton(
-                  label: 'A-',
-                  tooltip: 'تصغير الخط',
-                  onTap: onFontScaleDecrease,
-                  textStyle: typography.textXsMedium.copyWith(color: colors.textPrimary),
-                ),
-                const SizedBox(width: 4.0),
-                _ToolbarButton(
-                  label: 'A',
-                  tooltip: 'الخط الافتراضي',
-                  onTap: onFontScaleReset,
-                  textStyle: typography.textSmBold.copyWith(color: colors.textPrimary),
-                ),
-                const SizedBox(width: 4.0),
-                _ToolbarButton(
-                  label: 'A+',
-                  tooltip: 'تكبير الخط',
-                  onTap: onFontScaleIncrease,
-                  textStyle: typography.textMdBold.copyWith(color: colors.textPrimary),
-                ),
-                const SizedBox(width: 8.0),
-                Container(width: 1.0, height: 18.0, color: colors.borderDefault),
-                const SizedBox(width: 8.0),
-                // High Contrast Toggle (Prominent Left Button)
-                Material(
-                  color: isHighContrast ? colors.backgroundBrand : colors.backgroundSurface,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6.0),
-                    side: BorderSide(
-                      color: isHighContrast ? colors.borderBrand : colors.borderSubtle,
-                      width: 1.0,
-                    ),
-                  ),
-                  child: InkWell(
-                    onTap: () => onToggleHighContrast(!isHighContrast),
-                    borderRadius: BorderRadius.circular(6.0),
-                    child: Container(
-                      height: 32.0,
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      alignment: Alignment.center,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            isHighContrast ? Icons.contrast_rounded : Icons.contrast_outlined,
-                            size: 16.0,
-                            color: isHighContrast ? colors.textInverse : colors.iconSecondary,
-                          ),
-                          const SizedBox(width: 4.0),
-                          Text(
-                            'تباين عالٍ',
-                            style: typography.textXsMedium.copyWith(
-                              color: isHighContrast ? colors.textInverse : colors.textPrimary,
-                              fontWeight: isHighContrast ? FontWeight.w600 : FontWeight.w500,
-                            ),
-                          ),
-                        ],
+            child: InkWell(
+              onTap: () => onToggleHighContrast(!isHighContrast),
+              borderRadius: BorderRadius.circular(6.0),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 40.0),
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: Center(
+                  widthFactor: 1.0,
+                  heightFactor: 1.0,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        isHighContrast ? Icons.contrast_rounded : Icons.contrast_outlined,
+                        size: 16.0,
+                        color: isHighContrast ? colors.textInverse : colors.iconSecondary,
                       ),
-                    ),
+                      const SizedBox(width: 4.0),
+                      Flexible(
+                        child: Text(
+                          highContrastLabel ?? loc.a11yHighContrast,
+                          style: typography.textXsMedium.copyWith(
+                            color: isHighContrast ? colors.textInverse : colors.textPrimary,
+                            fontWeight: isHighContrast ? FontWeight.w600 : FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -155,13 +170,16 @@ class _ToolbarButton extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(6.0),
-          child: Container(
-            width: 32.0,
-            height: 32.0,
-            alignment: Alignment.center,
-            child: Text(
-              label,
-              style: textStyle ?? typography.textSmMedium.copyWith(color: colors.textPrimary),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 40.0, minHeight: 40.0),
+            child: Center(
+              widthFactor: 1.0,
+              heightFactor: 1.0,
+              child: Text(
+                label,
+                textDirection: TextDirection.ltr,
+                style: textStyle ?? typography.textSmMedium.copyWith(color: colors.textPrimary),
+              ),
             ),
           ),
         ),

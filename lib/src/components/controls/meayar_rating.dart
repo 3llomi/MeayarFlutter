@@ -29,7 +29,7 @@ class MeayarRating extends StatelessWidget {
     final meayar = context.meayar;
     final colors = meayar.colors;
 
-    final resolvedActive = activeColor ?? MeayarPrimitives.syrianGold500;
+    final resolvedActive = activeColor ?? MeayarPrimitives.yellow400;
     final resolvedInactive = inactiveColor ?? colors.borderDefault;
 
     return Row(
