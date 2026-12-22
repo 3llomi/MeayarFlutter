@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/widgets/meayar_tap_target.dart';
 import 'meayar_button.dart';
+import '../../core/widgets/meayar_focus_ring.dart';
 
 /// Item definition for [MeayarSegmentedButton] and [MeayarButtonGroup].
 class MeayarButtonGroupItem {
@@ -65,6 +67,7 @@ class MeayarSegmentedButton extends StatelessWidget {
         );
       },
       onItemSelected: onItemSelected,
+      selectedIndex: selectedIndex,
     );
   }
 }
@@ -136,6 +139,7 @@ class _BaseButtonGroup extends StatelessWidget {
     required this.dividerColor,
     required this.getItemColors,
     required this.onItemSelected,
+    this.selectedIndex,
   });
 
   final List<MeayarButtonGroupItem> items;
@@ -148,6 +152,9 @@ class _BaseButtonGroup extends StatelessWidget {
   final Color dividerColor;
   final ({Color bg, Color fg}) Function(int index) getItemColors;
   final ValueChanged<int> onItemSelected;
+
+  /// Set for segmented controls only; plain groups have no selection.
+  final int? selectedIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -199,7 +206,11 @@ class _BaseButtonGroup extends StatelessWidget {
               maxLines: 1,
             );
 
-      final buttonWidget = Material(
+      final buttonWidget = Semantics(
+        button: true,
+        enabled: item.enabled,
+        selected: selectedIndex == null ? null : index == selectedIndex,
+        child: MeayarFocusRing(inset: true, child: Material(
         color: itemColors.bg,
         child: InkWell(
           onTap: item.enabled ? () => onItemSelected(index) : null,
@@ -230,7 +241,7 @@ class _BaseButtonGroup extends StatelessWidget {
             ),
           ),
         ),
-      );
+      )));
 
       if (fullWidth) {
         children.add(Expanded(child: buttonWidget));
@@ -239,7 +250,7 @@ class _BaseButtonGroup extends StatelessWidget {
       }
     }
 
-    return Container(
+    return MeayarTapTarget(border: 1.0, child: Container(
       width: fullWidth ? double.infinity : null,
       height: specs.height,
       decoration: BoxDecoration(
@@ -252,6 +263,6 @@ class _BaseButtonGroup extends StatelessWidget {
         mainAxisSize: fullWidth ? MainAxisSize.max : MainAxisSize.min,
         children: children,
       ),
-    );
+    ));
   }
 }
