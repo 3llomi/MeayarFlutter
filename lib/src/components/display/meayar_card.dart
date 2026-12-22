@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
 import '../buttons/meayar_button.dart';
 import 'meayar_tag.dart';
@@ -72,8 +73,8 @@ class MeayarServiceCard extends StatelessWidget {
     required this.description,
     required this.onStartService,
     this.onViewDetails,
-    this.startServiceText = 'ابدأ الخدمة',
-    this.viewDetailsText = 'تفاصيل الخدمة',
+    this.startServiceText,
+    this.viewDetailsText,
     this.tagText,
     this.tagColor = MeayarTagColor.primary,
     this.metaList = const [],
@@ -84,8 +85,12 @@ class MeayarServiceCard extends StatelessWidget {
   final String description;
   final VoidCallback onStartService;
   final VoidCallback? onViewDetails;
-  final String startServiceText;
-  final String viewDetailsText;
+
+  /// Defaults to [MeayarLocalizations.cardStartService].
+  final String? startServiceText;
+
+  /// Defaults to [MeayarLocalizations.cardViewDetails].
+  final String? viewDetailsText;
   final String? tagText;
   final MeayarTagColor tagColor;
   final List<MeayarServiceMeta> metaList;
@@ -96,8 +101,9 @@ class MeayarServiceCard extends StatelessWidget {
     final meayar = context.meayar;
     final colors = meayar.colors;
     final typography = meayar.typography;
-    final effectiveStart = startServiceText;
-    final effectiveDetails = viewDetailsText;
+    final loc = MeayarLocalizations.of(context);
+    final effectiveStart = startServiceText ?? loc.cardStartService;
+    final effectiveDetails = viewDetailsText ?? loc.cardViewDetails;
 
     return Container(
       decoration: BoxDecoration(
@@ -126,12 +132,16 @@ class MeayarServiceCard extends StatelessWidget {
                 )
               else
                 const SizedBox.shrink(),
-              if (tagText != null)
-                MeayarTag(
-                  text: tagText!,
-                  color: tagColor,
-                  hierarchy: MeayarTagHierarchy.secondary,
+              if (tagText != null) ...[
+                const SizedBox(width: 12.0),
+                Flexible(
+                  child: MeayarTag(
+                    text: tagText!,
+                    color: tagColor,
+                    hierarchy: MeayarTagHierarchy.secondary,
+                  ),
                 ),
+              ],
             ],
           ),
           const SizedBox(height: 14.0),
@@ -157,26 +167,30 @@ class MeayarServiceCard extends StatelessWidget {
                 color: colors.backgroundSubtle,
                 borderRadius: meayar.shapes.small,
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 16.0,
+                runSpacing: 8.0,
                 children: metaList.map((meta) {
                   return Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(meta.icon, size: 16.0, color: colors.iconSecondary),
                       const SizedBox(width: 6.0),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            meta.label,
-                            style: typography.text2xs.copyWith(color: colors.textTertiary),
-                          ),
-                          Text(
-                            meta.value,
-                            style: typography.textXsMedium.copyWith(color: colors.textPrimary),
-                          ),
-                        ],
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              meta.label,
+                              style: typography.text2xs.copyWith(color: colors.textTertiary),
+                            ),
+                            Text(
+                              meta.value,
+                              style: typography.textXsMedium.copyWith(color: colors.textPrimary),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   );
@@ -187,26 +201,37 @@ class MeayarServiceCard extends StatelessWidget {
 
           const SizedBox(height: 20.0),
 
-          // Action Buttons: Primary Start + Secondary Details
-          Row(
+          // Action Buttons: Primary Start + Secondary Details.
+          // A Table gives the secondary button its own width, capped at half,
+          // and still supports IntrinsicHeight (equal-height card grids).
+          Table(
+            columnWidths: {
+              0: const FlexColumnWidth(),
+              if (onViewDetails != null)
+                1: const MinColumnWidth(IntrinsicColumnWidth(), FractionColumnWidth(0.5)),
+            },
+            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
             children: [
-              Expanded(
-                child: MeayarButton(
-                  text: effectiveStart,
-                  onPressed: onStartService,
-                  variant: MeayarButtonVariant.primary,
-                  size: MeayarButtonSize.md,
-                ),
+              TableRow(
+                children: [
+                  MeayarButton(
+                    text: effectiveStart,
+                    onPressed: onStartService,
+                    variant: MeayarButtonVariant.primary,
+                    size: MeayarButtonSize.md,
+                  ),
+                  if (onViewDetails != null)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 10.0),
+                      child: MeayarButton(
+                        text: effectiveDetails,
+                        onPressed: onViewDetails,
+                        variant: MeayarButtonVariant.ghost,
+                        size: MeayarButtonSize.md,
+                      ),
+                    ),
+                ],
               ),
-              if (onViewDetails != null) ...[
-                const SizedBox(width: 10.0),
-                MeayarButton(
-                  text: effectiveDetails,
-                  onPressed: onViewDetails,
-                  variant: MeayarButtonVariant.ghost,
-                  size: MeayarButtonSize.md,
-                ),
-              ],
             ],
           ),
         ],

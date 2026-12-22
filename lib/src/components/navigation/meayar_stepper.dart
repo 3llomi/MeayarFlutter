@@ -1,6 +1,8 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
 import '../../core/theme/meayar_theme.dart';
+import '../../core/utils/meayar_numbering.dart';
 
 class MeayarStep {
   const MeayarStep({
@@ -18,16 +20,23 @@ class MeayarStepper extends StatelessWidget {
     super.key,
     required this.steps,
     required this.currentStepIndex,
+    this.numberingSystem = MeayarNumberingSystem.latin,
   });
 
   final List<MeayarStep> steps;
   final int currentStepIndex;
+
+  /// Digits of the step numbers.
+  final MeayarNumberingSystem numberingSystem;
 
   @override
   Widget build(BuildContext context) {
     final meayar = context.meayar;
     final colors = meayar.colors;
     final typography = meayar.typography;
+
+    // The circle grows with the number inside it.
+    final circle = math.max(28.0, MediaQuery.textScalerOf(context).scale(12.0) * 1.5 + 4.0);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,8 +69,8 @@ class MeayarStepper extends StatelessWidget {
                     ),
                   ),
                   Container(
-                    width: 28.0,
-                    height: 28.0,
+                    width: circle,
+                    height: circle,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: circleColor,
@@ -70,7 +79,7 @@ class MeayarStepper extends StatelessWidget {
                     child: isCompleted
                         ? Icon(MeayarIcons.check, size: 16.0, color: circleFg)
                         : Text(
-                            '${index + 1}',
+                            numberingSystem.format('${index + 1}'),
                             style: typography.textXsMedium.copyWith(color: circleFg),
                           ),
                   ),

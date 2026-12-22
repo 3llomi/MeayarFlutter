@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/icons/meayar_icons.dart';
+import '../../core/localization/meayar_localizations.dart';
 import '../../core/theme/meayar_theme.dart';
 import '../buttons/meayar_button.dart';
 
@@ -20,6 +21,7 @@ class MeayarTopAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.backgroundColor,
     this.useSafeArea = true,
     this.showBottomBorder = true,
+    this.backTooltip,
   });
 
   final String title;
@@ -34,6 +36,9 @@ class MeayarTopAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool useSafeArea;
   final bool showBottomBorder;
 
+  /// Defaults to [MeayarLocalizations.backTooltip].
+  final String? backTooltip;
+
   @override
   Size get preferredSize => Size.fromHeight(
         56.0 + (bottom?.preferredSize.height ?? 0.0),
@@ -45,16 +50,15 @@ class MeayarTopAppBar extends StatelessWidget implements PreferredSizeWidget {
     final colors = meayar.colors;
     final typography = meayar.typography;
     final canPop = Navigator.canPop(context);
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     Widget? effectiveLeading = leading;
     if (effectiveLeading == null && (canPop || onNavigationClick != null)) {
       effectiveLeading = IconButton(
         icon: Icon(
-          isRtl ? MeayarIcons.arrowForward : MeayarIcons.arrowBack,
+          MeayarIcons.arrowBack, // mirrors itself in RTL
           color: colors.iconPrimary,
         ),
-        tooltip: 'رجوع',
+        tooltip: backTooltip ?? MeayarLocalizations.of(context).backTooltip,
         onPressed: onNavigationClick ?? () => Navigator.maybePop(context),
       );
     }
@@ -63,32 +67,38 @@ class MeayarTopAppBar extends StatelessWidget implements PreferredSizeWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          height: 56.0,
+          // The 1 px border is part of the 56 px preferred height.
+          height: showBottomBorder ? 55.0 : 56.0,
           child: Row(
             children: [
               ?effectiveLeading,
               const SizedBox(width: 4.0),
               Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: centerTitle ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: typography.textMdBold.copyWith(color: colors.textPrimary),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 2.0),
+                // Capped like Material's AppBar: the bar has a fixed height.
+                // With a subtitle the two lines only fit up to 1.3.
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: subtitle == null ? 1.34 : 1.3,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: centerTitle ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        subtitle!,
-                        style: typography.text2xs.copyWith(color: colors.textSecondary),
+                        title,
+                        style: typography.textMdBold.copyWith(color: colors.textPrimary),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: 2.0),
+                        Text(
+                          subtitle!,
+                          style: typography.text2xs.copyWith(color: colors.textSecondary),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
               if (actions != null) ...actions!,

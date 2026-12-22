@@ -8,6 +8,11 @@ import 'meayar_form_field_wrapper.dart';
 /// - Semantic helper and error texts
 /// - Direction-aware typing with [forceLtrContent] for phone numbers, IBANs, URLs, etc.
 /// - Leading and trailing icon slots
+///
+/// Left-to-right content ([forceLtrContent], or [keyboardType]
+/// [TextInputType.emailAddress]) also orders the icons left to right: in a
+/// right-to-left layout [leading] sits on the left beside the text and
+/// [trailing] on the right. Label, helper and error keep the app direction.
 class MeayarTextField extends StatefulWidget {
   const MeayarTextField({
     super.key,
@@ -124,6 +129,9 @@ class _MeayarTextFieldState extends State<MeayarTextField> {
 
     final effectiveRadius = widget.borderRadius ?? meayar.shapes.small;
 
+    final ltrContent = widget.forceLtrContent || widget.keyboardType == TextInputType.emailAddress;
+    final contentDirection = ltrContent ? TextDirection.ltr : Directionality.of(context);
+
     return MeayarFormFieldWrapper(
       label: widget.label,
       isMandatory: widget.isMandatory,
@@ -139,11 +147,12 @@ class _MeayarTextFieldState extends State<MeayarTextField> {
           border: Border.all(color: borderColor, width: borderWidth),
         ),
         child: Row(
+          textDirection: contentDirection,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             if (widget.leading != null) ...[
               Padding(
-                padding: const EdgeInsetsDirectional.only(start: 12.0),
+                padding: const EdgeInsetsDirectional.only(start: 12.0).resolve(contentDirection),
                 child: IconTheme(
                   data: IconThemeData(
                     color: widget.enabled ? colors.iconSecondary : colors.iconDisabled,
@@ -155,9 +164,7 @@ class _MeayarTextFieldState extends State<MeayarTextField> {
             ],
             Expanded(
               child: Directionality(
-                textDirection: widget.forceLtrContent
-                    ? TextDirection.ltr
-                    : Directionality.of(context),
+                textDirection: contentDirection,
                 child: TextFormField(
                   controller: widget.controller,
                   initialValue: widget.controller == null ? widget.initialValue : null,
@@ -194,7 +201,7 @@ class _MeayarTextFieldState extends State<MeayarTextField> {
             ),
             if (widget.trailing != null) ...[
               Padding(
-                padding: const EdgeInsetsDirectional.only(end: 12.0),
+                padding: const EdgeInsetsDirectional.only(end: 12.0).resolve(contentDirection),
                 child: IconTheme(
                   data: IconThemeData(
                     color: widget.enabled ? colors.iconSecondary : colors.iconDisabled,

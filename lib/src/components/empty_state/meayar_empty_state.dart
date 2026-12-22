@@ -52,8 +52,10 @@ class MeayarEmptyState extends StatelessWidget {
         ? colors.textError
         : colors.iconBrand;
 
+    // Scrolls when the space is shorter than the content (landscape, large text).
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
+        primary: false,
         padding: const EdgeInsets.all(24.0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -83,8 +85,10 @@ class MeayarEmptyState extends StatelessWidget {
             ),
             if (actionText != null || secondaryActionText != null) ...[
               const SizedBox(height: 20.0),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 12.0,
+                runSpacing: 8.0,
                 children: [
                   if (actionText != null)
                     MeayarButton(
@@ -93,15 +97,13 @@ class MeayarEmptyState extends StatelessWidget {
                       variant: MeayarButtonVariant.primary,
                       size: MeayarButtonSize.sm,
                     ),
-                  if (secondaryActionText != null) ...[
-                    const SizedBox(width: 8.0),
+                  if (secondaryActionText != null)
                     MeayarButton(
                       text: secondaryActionText,
                       onPressed: onSecondaryActionClick,
                       variant: MeayarButtonVariant.outlined,
                       size: MeayarButtonSize.sm,
                     ),
-                  ],
                 ],
               ),
             ],
